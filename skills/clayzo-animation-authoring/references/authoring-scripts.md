@@ -324,6 +324,7 @@ clayzo templates show <name> --json       # the description and example image/vi
 clayzo templates add <name>               # installs it into this project
 ```
 
+- `add` needs the person's Clayzo account. On `CLAYZO_AUTH_REQUIRED`, run `clayzo login` and give them the link and code it prints.
 - Show the person a template's examples (the `examples` URLs from `show`) and its `priceLabel` so they can decide.
 - `status` says whether their workspace has it: `free`, `unlocked`, `included` (library subscription) or `locked`.
 - A `locked` template costs credits. Without a terminal, `add` stops with `CLAYZO_TEMPLATE_LOCKED`, the `price` and the `workspace` it would be paid from; ask the person, and only once they agree run it again with `--yes --price <price> --workspace <workspaceId>` from that message. A changed price or workspace is refused, and nothing is charged.
