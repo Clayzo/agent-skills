@@ -314,6 +314,22 @@ input: duotone, dither, glass, refraction or displacement over a generated
 picture is where it stops looking like a stock image and becomes part of the
 piece.
 
+## Templates
+
+Clayzo's template library holds agent skills for looks and pieces people ask for often (halftone backgrounds, for example), each with worked examples. When a brief matches one, tell the person it exists before building from scratch.
+
+```bash
+clayzo templates search halftone --json   # what's there; no sign-in needed
+clayzo templates show <name> --json       # the description and example image/video URLs
+clayzo templates add <name>               # installs it into this project
+```
+
+- Show the person a template's examples (the `examples` URLs from `show`) and its `priceLabel` so they can decide.
+- `status` says whether their workspace has it: `free`, `unlocked`, `included` (library subscription) or `locked`.
+- A `locked` template costs credits. Never add `--yes` to `clayzo templates add` unless the person has agreed to that price. Without `--yes` and without a terminal, `add` stops with `CLAYZO_TEMPLATE_LOCKED` and the price; ask the person, then run it again with `--yes`.
+- Exit code 3 / `CLAYZO_CREDITS_REQUIRED` means the workspace needs more credits; pass on the `topUpUrl`.
+- After `add`, the new skill loads in the next session; read its `SKILL.md` under `.agents/skills/<name>/` (or `.claude/skills/<name>/`) to use it now.
+
 ## Interactivity
 
 `withInteraction(scene, contributions)` layers pointer behaviour onto a

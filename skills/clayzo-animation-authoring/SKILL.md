@@ -27,6 +27,7 @@ Load only the additional references the brief needs:
 - A picture the person asks to have generated, or a photograph, scenery, texture or material the piece cannot do without: the Generated images section of [authoring scripts](references/authoring-scripts.md)
 - Logos, wordmarks, badges, pictograms, or shapes built from primitives: [shape construction](references/shape-construction.md)
 - Recreating or verifying against a video, mockup, or existing motion: [matching a reference](references/matching-a-reference.md)
+- A look or piece Clayzo may already have a template for (halftone backgrounds and the like), or the person asks what templates exist: the Templates section of [authoring scripts](references/authoring-scripts.md)
 - A brief with no reference at all — start from [case studies](references/case-studies.md) and pick the five roles before any shape.
 
 For every effect edit, also read [effect parameters](references/effect-parameters.md). After meaningful changes, read [previewing work](references/previewing-work.md). Before completion, read [self-review](references/self-review.md) and review the exact revision being delivered.
