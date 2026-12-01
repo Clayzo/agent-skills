@@ -326,7 +326,7 @@ clayzo templates add <name>               # installs it into this project
 
 - Show the person a template's examples (the `examples` URLs from `show`) and its `priceLabel` so they can decide.
 - `status` says whether their workspace has it: `free`, `unlocked`, `included` (library subscription) or `locked`.
-- A `locked` template costs credits. Without a terminal, `add` stops with `CLAYZO_TEMPLATE_LOCKED` and the `price`; ask the person, and only once they agree run it again with `--yes --price <that price>`. A price that has changed since is refused, and nothing is charged.
+- A `locked` template costs credits. Without a terminal, `add` stops with `CLAYZO_TEMPLATE_LOCKED`, the `price` and the `workspace` it would be paid from; ask the person, and only once they agree run it again with `--yes --price <price> --workspace <workspaceId>` from that message. A changed price or workspace is refused, and nothing is charged.
 - Exit code 3 / `CLAYZO_CREDITS_REQUIRED` means the workspace needs more credits; pass on the `topUpUrl`.
 - After `add`, the new skill loads in the next session; read its `SKILL.md` under `.agents/skills/<name>/` (or `.claude/skills/<name>/`) to use it now.
 
