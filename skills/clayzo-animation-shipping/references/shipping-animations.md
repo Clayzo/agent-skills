@@ -198,7 +198,7 @@ A document's audio nodes play in both players and export with the video.
 
 - **Export:** mp4, webm and mov include the sound; other formats are silent.
   `--no-audio` leaves it out. If an export says its ffmpeg can't export sound,
-  run `clayzo update`.
+  tell the person that `clayzo update` fixes it.
 - **Players start muted**, and browsers allow sound only after a click or key
   press. Show a sound control when `player.hasAudio` and call
   `player.setMuted(false)` from it (`element.player.setMuted(false)` for

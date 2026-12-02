@@ -11,9 +11,8 @@ dependency. Add the CanvasKit website player only when the integration actually
 needs full-fidelity embedded playback.
 
 When a command prints that a newer clayzo is out, finish the task and tell the
-person. The command the notice names updates the packages, the CLI and these
-skills together; it asks before changing anything, and without a terminal it
-needs `--yes`.
+person, with the command the notice names. Leave the update to them: it changes
+the project's packages, the CLI and these skills.
 
 ## Decision principles
 - Write TypeScript against the types, never JSON by hand. The shapes are
