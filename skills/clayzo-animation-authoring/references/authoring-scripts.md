@@ -267,21 +267,40 @@ styles such as film grain can come back with a border drawn in.
 
 | Flag | Values |
 |---|---|
-| `--quality` | `draft` (fastest, 1K only), `standard` (default), `pro` (best) |
-| `--size` | `1K`, `2K`, `4K`: about 1, 4 or 16 megapixels |
-| `--aspect` | `1:1` (default), `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9` |
-| `--ref <image>` | a PNG, JPEG or WebP to edit, restyle or match; repeat for up to 3, 3 MB in total |
+| `--quality` | `draft` (fastest, 1K only), `standard` (default, Nano Banana 3) |
+| `--size` | `1K`, `2K`, `4K`, `8K`: about 1, 4, 16 or 64 megapixels |
+| `--aspect` | `1:1` (default), `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`; standard also `1:4`, `4:1`, `1:8`, `8:1` for banners and towers |
+| `--ref <image>` | a PNG, JPEG or WebP to edit, restyle or match; repeat for up to 14 at standard (3 at draft), 3 MB in total. Several refs of one character or product keep it consistent across shots |
+| `--transparent` | standard only: a transparent background, as an RGBA PNG. Use it for any subject the piece moves on its own: a cutout, a sticker, a foreground layer over a separate background |
+| `--layers` | standard only: an editable layered SVG (`<g>` groups, live `<text>`), saved with a flattened `.preview.png` beside it; 1K to 4K |
+| `--search` | standard only: ground the picture in Google Search, for real places, products, weather or events |
+| `--base <image> --mask <png>` | standard only: a masked edit. Only the mask's white pixels change; the rest of the base image stays. The mask matches the base image's size |
 | `--force` | replace an existing file |
 
+`clayzo image upscale <image> --out <file> --size 2K|4K|8K` enlarges an image
+without changing it (2K by default; 8K needs at least a 2K image). Draft or
+generate small, then upscale the one that works.
+
+For depth, generate the background and each moving subject separately, the
+subjects with `--transparent`, and give each its own layer and motion.
+
 - It prints one JSON line: `{ file, width, height, mime, bytes, quality, size,
-  aspect, credits, balance, id }`. Read `file`, `width`, `height` and `mime`
-  from it: a draft comes back as a JPEG, so `--out x.png` can be saved as
-  `x.jpg`.
-- Images cost the person credits, at $0.01 a credit: draft 6; standard 7, 9 or
-  19 at 1K, 2K or 4K; pro 25, 25 or 40. Everything else in Clayzo is free.
-  `clayzo credits` shows the balance.
-- Quality is speed against finish. A draft is a usable result: regenerate at a
-  higher quality only if the picture falls short in the frame.
+  aspect, mode, preview, credits, balance, id }`. Read `file`, `width`,
+  `height` and `mime` from it: an opaque image usually comes back as a JPEG,
+  so `--out x.png` can be saved as `x.jpg` (`--transparent` is always a PNG),
+  and `--layers` saves an `.svg` with its PNG in `preview`.
+- What a layered SVG holds varies: raster layers as embedded images, shapes,
+  and `<text>` that loads its font from Google Fonts when viewed, so it falls
+  back to a system font offline. Read the SVG before relying on a layer, and
+  check centred text by eye: tracked, centred titles can sit a little left of
+  centre.
+- Images cost the person credits, at $0.01 a credit: draft 6; standard 7, 9,
+  19 or 53 at 1K, 2K, 4K or 8K. Upscales are 8, 18 or 52 at 2K, 4K or 8K;
+  layered SVGs 21, 26 or 45; `--search` adds 2. Everything else in Clayzo is
+  free. `clayzo credits` shows the balance and every price.
+- A draft takes seconds and is a usable result: explore in drafts, then make
+  the keeper at standard, with `--transparent`, `--layers` or an upscale if the
+  piece needs them.
 - It needs `clayzo login` or a CI token in `CLAYZO_TOKEN`. A render pass cannot
   spend credits.
 - Errors are JSON on stderr, and a failed or refused image costs nothing. Exit
