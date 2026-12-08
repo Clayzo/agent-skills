@@ -296,7 +296,7 @@ subjects with `--transparent`, and give each its own layer and motion.
   centre.
 - Images cost the person credits, at $0.01 a credit: draft 6; standard 7, 9,
   19 or 53 at 1K, 2K, 4K or 8K. Upscales are 8, 18 or 52 at 2K, 4K or 8K;
-  layered SVGs 21, 26 or 45; `--search` adds 2. Everything else in Clayzo is
+  layered SVGs 21, 26 or 45; `--search` adds 3. Everything else in Clayzo is
   free. `clayzo credits` shows the balance and every price.
 - A draft takes seconds and is a usable result: explore in drafts, then make
   the keeper at standard, with `--transparent`, `--layers` or an upscale if the
