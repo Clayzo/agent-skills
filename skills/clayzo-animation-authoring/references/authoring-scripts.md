@@ -289,11 +289,30 @@ subjects with `--transparent`, and give each its own layer and motion.
   `height` and `mime` from it: an opaque image usually comes back as a JPEG,
   so `--out x.png` can be saved as `x.jpg` (`--transparent` is always a PNG),
   and `--layers` saves an `.svg` with its PNG in `preview`.
-- What a layered SVG holds varies: raster layers as embedded images, shapes,
-  and `<text>` that loads its font from Google Fonts when viewed, so it falls
-  back to a system font offline. Read the SVG before relying on a layer, and
-  check centred text by eye: tracked, centred titles can sit a little left of
-  centre.
+- A layered SVG is a small renderer, not a stack of pictures. Each object is
+  a full-canvas raster; text is live `<text>` that loads its font from Google
+  Fonts (a system font offline); reflections and shadows are flipped and
+  squashed `<use>` copies of the object; and glass refraction and labels on
+  curved surfaces are `feDisplacementMap` filters driven by normal and depth
+  maps the model drew. So new words bend through the glass and wrap the can
+  with no new generation, but an object's masks and maps are separate
+  full-canvas images that stay put if you move only the object.
+- For a quick static edit of a layered SVG, `clayzo image layers <file.svg>`
+  lists its texts, objects and the masks and maps tied to each, and
+  `clayzo image edit <file.svg> --out <new.svg>` changes it (`--text
+  "<ref>=<words>"`, `--move <object>=<dx>,<dy>` with everything tied to the
+  object, `--move-text <ref>=<dx>,<dy>`, optional `--relight` for lighting
+  baked into the background); both run locally and cost nothing without
+  `--relight`.
+- To animate any SVG — a vector logo or icon, a Figma or Illustrator export,
+  or a Nano Banana 3 layered SVG — run
+  `clayzo import-svg <file.svg> [output.json|.clayzo]`: it becomes a live
+  document of shapes, gradients, clip paths, text, images, mattes and
+  refraction shaders, and its JSON's `summary.objectBindings` names, per
+  object, every node that moves with it; move or keyframe one with
+  `translateImportedObject` or `animateImportedObject` from
+  `@clayzo/animation/authoring` (`readImportedObjectBindings` reads them back
+  from a saved document).
 - Images cost the person credits, at $0.01 a credit: draft 6; standard 7, 9,
   19 or 53 at 1K, 2K, 4K or 8K. Upscales are 8, 18 or 52 at 2K, 4K or 8K;
   layered SVGs 21, 26 or 45; `--search` adds 3. Everything else in Clayzo is
