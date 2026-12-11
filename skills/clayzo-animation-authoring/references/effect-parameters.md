@@ -124,6 +124,25 @@ unset entry leaves the channel untouched. The alpha row is `m15`…`m19`.
 | `color3` | color | — | — |
 | `phase` | number | 0 | — |
 
+## `displacement-map`
+
+| Parameter | Type | Default | Clamped to |
+|---|---|---|---|
+| `scale` | number | 20 | -4096 … 4096 |
+| `chroma` | number | 0 | 0 … 16 |
+| `xChannel` | number | 0 | 0 … 3 |
+| `yChannel` | number | 1 | 0 … 3 |
+
+Two inputs: `inputId` is the art, and `mapInputId` names the node whose
+colours say where each pixel reads the art from (without one, the art passes
+through unchanged). Each pixel reads at its position plus
+`(map[xChannel], map[yChannel]) - 0.5` times `scale`, in composition units,
+like SVG's `feDisplacementMap`. Channels are 0 red, 1 green, 2 blue, 3 alpha.
+Mid-grey is no displacement: anything from exactly 0.5 up to byte 128, so an
+8-bit grey map and a translucent one both stay put at any scale. `chroma`
+splits red and blue that many units apart horizontally, for a prismatic edge.
+`clayzo import-svg` writes this effect for SVG refraction and label wrapping.
+
 ## `custom-sksl`
 
 Names are yours. The uniforms in your shader bind positionally against the
