@@ -215,6 +215,8 @@ score: { ...base("score", { outTick: DURATION }), type: "audio", assetId: "score
 - `startOffsetTick` is the tick the file starts playing at. The node is heard
   only while visible and between its `inTick` and `outTick`; trim a cue with
   those rather than by editing the file.
+- `sourceStartTick` starts it partway into the file, and `sourceDurationTicks`
+  trims its end, as for video.
 - `volume` 1 plays as recorded; keyframe it for fades. Several audio nodes mix.
 - Use WAV, MP3 or M4A files.
 - `render-frame` and `review` have no sound. To confirm it, export an mp4 and
@@ -248,11 +250,9 @@ const shot = video("shot-a", { asset: clip, inTick: 0, outTick: 960,
 
 ## Generated images
 
-`clayzo image generate` makes a picture from a prompt. Use it when the person
-asks for one, or when the piece needs something shapes draw poorly that is not
-the customer's identity: atmosphere, scenery, a texture, a material, a generic
-object. Most pieces need no image, and the art direction is the same either
-way.
+For campaigns, photographic material or spatial motion from a still, use
+[image direction](image-direction.md) to decide what to draw, reuse or generate.
+Read it before writing an image prompt. A social post does not require a paid call.
 
 Never generate the customer's own named product, logo or people unless they
 ask: the result is an invented one shown as theirs. Draw it from geometry, or
@@ -273,6 +273,7 @@ styles such as film grain can come back with a border drawn in.
 | `--ref <image>` | a PNG, JPEG or WebP to edit, restyle or match; repeat for up to 14 at standard (3 at draft), 3 MB in total. Several refs of one character or product keep it consistent across shots |
 | `--transparent` | standard only: a transparent background, as an RGBA PNG. Use it for any subject the piece moves on its own: a cutout, a sticker, a foreground layer over a separate background |
 | `--layers` | standard only: an editable layered SVG (`<g>` groups, live `<text>`), saved with a flattened `.preview.png` beside it; 1K to 4K |
+| `--depth` | another paid standard 1K job with one reference, on the result or SVG preview up to 4K; returns `depth.file` (relative, white near) and `depth.raw`. Prefer `clayzo image depth <photo> --out depth.png` after approving the still. |
 | `--search` | standard only: ground the picture in Google Search, for real places, products, weather or events |
 | `--base <image> --mask <png>` | standard only: a masked edit. Only the mask's white pixels change; the rest of the base image stays. The mask matches the base image's size |
 | `--force` | replace an existing file |
@@ -315,8 +316,9 @@ subjects with `--transparent`, and give each its own layer and motion.
   from a saved document).
 - Images cost the person credits, at $0.01 a credit: draft 6; standard 7, 9,
   19 or 53 at 1K, 2K, 4K or 8K. Upscales are 8, 18 or 52 at 2K, 4K or 8K;
-  layered SVGs 21, 26 or 45; `--search` adds 3. Everything else in Clayzo is
-  free. `clayzo credits` shows the balance and every price.
+  layered SVGs 21, 26 or 45; `--search` adds 3. References can add credits.
+  `clayzo credits` shows the balance and prices. For `--depth`, `credits` is
+  the total; `artworkCredits` and `depth.credits` split it by job.
 - A draft takes seconds and is a usable result: explore in drafts, then make
   the keeper at standard, with `--transparent`, `--layers` or an upscale if the
   piece needs them.

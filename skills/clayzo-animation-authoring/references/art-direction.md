@@ -1,8 +1,28 @@
 # Art direction
 
-Read this before choosing a single shape. The recipes in the other references
-say how to build; this says what to build, and it is where pieces that were
-technically correct still looked like nobody chose anything.
+## Choose the medium before the style
+
+Preserve supplied references, copy, assets and brand constraints. Ask which
+change must be visible. A button should show the result of a press; a product
+turn should reveal a feature; a material study should show how light travels
+over the form. A single moving highlight on a still object may say more than
+a camera orbit. Use `motion-lab.md` to compare treatments.
+
+For a campaign, poster or photo, design the held frame first. Choose what
+belongs in the picture and what must remain editable. See `image-direction.md`
+for prompt craft, the choice between layers and depth, and a still quality check.
+
+- **Interaction:** design rest, response and interruption. Keep the target
+  legible and the hit area stable. See `product-microinteractions.md`.
+- **Physical object:** first check the silhouette against the background.
+  Use reflections to describe curvature, a contact shadow for weight, and a
+  quiet interval to inspect the feature. See `scene3d.md`.
+- **Story or illustration:** choose a change of state the drawing can act
+  out. Stage the cause before the reaction. Keep negative space for travel.
+- **Graphic ident or poster:** use the playbook below. Its scale, colour and
+  copy constraints describe this style only, not every Clayzo animation.
+
+## Graphic ident and poster playbook
 
 ## Why the reference pieces work
 

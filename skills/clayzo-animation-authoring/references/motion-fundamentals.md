@@ -1,5 +1,24 @@
 # Motion fundamentals
 
+## Block the movement before polishing it
+
+1. Name the change in plain language: “the latch releases, then the lid
+   swings open.” Place the start, decisive contact or reveal, and readable
+   end pose. In a loop, decide where the motion continues through the cut.
+2. Scrub the gaps. Equal distances per frame read as constant speed;
+   widening gaps show acceleration. A heavy lid starts slowly, travels fast
+   through the middle and stops at its hinge limit. A spring belongs on the
+   latch, not automatically on the lid, title and camera too.
+3. Link the secondary action to an event: the interior light appears as the
+   seam opens; the label waits until the feature can be seen. Stagger by
+   distance from the cause, not by array index unless that is the order seen.
+4. Play at delivery size and speed. If the eye misses contact, move the
+   competing accent later or hold the contact longer. If the subject floats,
+   check its pivot and contact point before adding shadows or changing ease.
+
+For contrasting treatments of the same brief and actual tracks, see
+`motion-lab.md`. For measured entrances and exits see `motion-recipes.md`.
+
 ## Decision principles
 - Animate hierarchy and causality, not decoration. One dominant movement should explain each state change.
 - Use integer ticks and deliberate landings. Prefer transform/opacity tracks over layout-changing motion.

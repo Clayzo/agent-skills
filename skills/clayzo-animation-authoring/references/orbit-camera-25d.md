@@ -9,7 +9,7 @@
 - Camera extrema, depth-order-change samples, projected clipping, edge contact, scale discontinuity, and loop seam pairs.
 
 ## Anti-patterns
-- Crossing the camera plane, frequent depth-order swaps, extreme focal lengths, unmotivated camera roll, or treating 2.5D as a mesh engine.
+- Crossing the camera plane, frequent depth-order swaps, extreme focal lengths, unmotivated camera roll, or treating 2.5D as a mesh engine (use a `scene3d` node for real 3D).
 
 ## Parameter ranges
 - Focal length roughly `2–6×` viewport depth scale, parallax depth `5–30%` of orbit radius, camera roll usually under `5°`.

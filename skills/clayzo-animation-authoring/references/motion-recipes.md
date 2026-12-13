@@ -2,9 +2,9 @@
 
 Entrance and settle shapes measured from shipped references, written as
 tracks at 240 ticks per second. `motion-fundamentals.md` says what to aim
-for; this says what the numbers were when it worked. Reach for a named
-primitive before inventing a curve, and use at least three different ones in
-any piece longer than a second.
+for; this says what the numbers were when it worked. These are examples for
+graphic pieces, not a required sequence. Scale ticks to the document clock.
+Use one gesture if it already tells the story.
 
 ## The card
 

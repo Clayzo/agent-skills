@@ -42,7 +42,19 @@ clayzo render-frame hero.json poster.png --tick 300
 `export` renders on this machine's GPU when that is faster, in a Chrome, Edge,
 Brave or Chromium it starts headless: far faster for glass, custom shaders and
 other effects. Otherwise it renders on the CPU, on up to eight cores at once.
-`--backend cpu` or `--backend gpu` forces one (see `previewing-work.md`).
+A 3D scene draws without a browser when the native renderer is installed.
+`--backend cpu`, `gpu` or `native` forces one (see `previewing-work.md`).
+
+MP4 is visually lossless by default (`--quality 85`); `--tier master` or
+`--quality 100` is lossless, and many times larger.
+
+For a file that will be uploaded to Instagram (or another site that
+re-encodes video), add `--target instagram`: higher quality, within Meta's
+25 Mb/s limit for Reels. Render reels at 1080×1920.
+
+An mp4, mov or webm export longer than 20 s keeps its finished 10 s segments
+in `<output>.parts/` until the file is written. If it stops partway, run the
+same command with `--resume` to draw only what is missing.
 
 Video comes from the same renderer as playback, so it is pixel-exact. Runtime
 effects, 2.5D projection, and interaction bindings do not survive conversion
@@ -204,6 +216,16 @@ A document's audio nodes play in both players and export with the video.
   `player.setMuted(false)` from it (`element.player.setMuted(false)` for
   `<clayzo-player>`). If you pass your own `loaders`, include
   `audioAssetLoader`; a `.clayzo` carries its audio.
+
+## 3D
+
+The players install the matching `@clayzo/scene3d` dependency automatically
+and import it only for 3D. Keep the dynamic chunk in the deployment. If
+serving bare ES modules without a bundler, map that package name to its
+matching `dist/index.js` URL in an import map. Check both a cold 3D start
+and a 2D-only page; the latter should not fetch the 3D chunk.
+
+`clayzo package` also writes `<name>.3d/` for a document with a `scene3d` node: the scenes drawn ahead of time, which browsers without WebGPU play instead. Deploy it beside the `.clayzo`; `--no-3d-fallback` skips it.
 
 ## Video
 

@@ -71,6 +71,34 @@ half4 main(float2 p) {
 }
 ```
 
+## A complete node
+
+The SkSL goes in the effect node's `implementation`, as a string. `inputId`
+names the node it draws, which then stays out of `rootNodeIds`. Any node can be
+the input, a `scene3d` node included: a 2D shader over a 3D scene.
+
+```json
+{
+  "id": "tinted", "name": "tinted", "type": "effect", "effect": "custom-sksl",
+  "inputId": "logo",
+  "visible": true, "inTick": 0, "outTick": 240, "blendMode": "normal",
+  "opacity": { "kind": "constant", "value": 1 },
+  "transform": { "position": { "kind": "constant", "value": { "x": 0, "y": 0, "z": 0 } },
+                 "anchor": { "kind": "constant", "value": { "x": 0, "y": 0, "z": 0 } },
+                 "scale": { "kind": "constant", "value": { "x": 1, "y": 1, "z": 1 } },
+                 "rotation": { "kind": "constant", "value": { "x": 0, "y": 0, "z": 0 } },
+                 "skew": { "kind": "constant", "value": { "x": 0, "y": 0 } } },
+  "implementation": "uniform shader inputImage; uniform float amount; half4 main(float2 p) { half4 c = unpremul(inputImage.eval(p)); half3 g = half3(dot(c.rgb, half3(0.299, 0.587, 0.114))); return half4(mix(c.rgb, g, half(amount)) * c.a, c.a); }",
+  "parameters": [
+    { "id": "tinted.amount", "name": "amount", "valueType": "number", "minimum": 0, "maximum": 1,
+      "value": { "kind": "keyframed", "keyframes": [
+        { "id": "tinted.amount.0", "tick": 0, "value": 0, "interpolation": "linear" },
+        { "id": "tinted.amount.1", "tick": 120, "value": 1, "interpolation": "hold" } ] } }
+  ],
+  "capability": { "requires": ["runtime-effect", "offscreen-surface"], "fallback": "error", "maxTemporarySurfaces": 3 }
+}
+```
+
 ## One structural habit
 
 Displace the **sample point**, not the node. Sampling `inputImage` at an offset

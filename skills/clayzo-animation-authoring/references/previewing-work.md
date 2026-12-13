@@ -18,6 +18,20 @@ another, a keyframe that never moves, an effect washing out its own input.
 - A blank or near-blank frame is a bug, not a boring moment. Check it before
   moving on.
 
+## Does it play smoothly?
+
+Run `clayzo analyze hero.json --json` for a static inventory. Inspect the
+largest object, shadow redraw and decoded image costs first. Small repeated
+boxes rarely need rounded geometry. Compare at the intended display size
+before trading away detail. Estimates are not frame timings.
+
+For measured preview pacing append `?pacing` to the URL from `clayzo preview`.
+Play a representative section in the foreground, then pause. The preview
+reports distinct timeline ticks per second, p95 interval and gaps longer
+than 1.5 authored frame intervals, over up to 600 intervals. These are player
+callbacks, not GPU timestamps. Recheck the deployed player on its target
+device; a preview does not measure the final website.
+
 ## Rendering frames
 
 ```bash
@@ -102,8 +116,13 @@ on that.
 clicking anything. When a document draws faster on the GPU, they start a
 Chrome, Edge, Brave or Chromium installed on the machine, headless, and draw
 there; with no such browser or no hardware GPU they draw on the CPU. A `[render]` line on stderr names the GPU when
-one draws. `--backend cpu` forces the CPU; `--backend browser` waits for a
-person to open the page, so an agent should not use it.
+one draws. A document with a 3D scene draws without a browser when clayzo's
+native renderer is installed for the machine and its GPU is hardware; one
+with shader effects, or anything the native renderer cannot draw as the
+browser does, still draws in the browser, and a `[render]` line says why.
+`--backend cpu` forces the CPU; `--backend native` insists on the native
+renderer; `--backend browser` waits for a person to open the page, so an
+agent should not use it.
 
 ## The loop
 
@@ -155,7 +174,9 @@ codes and fixes are in `self-review.md`.
   them when any fired; drawing text is not counted. The messages are in
   `review.json`.
 - `--samples` lands on displayed frames; `--tick` renders any tick. Twelve
-  `render-frame` calls in parallel are cheap.
+  `render-frame` calls in parallel are cheap. Commands that draw in a headless
+  browser (3D, `--backend gpu`) run a few browsers at a time across the
+  machine, half the cores up to 8 (`CLAYZO_BROWSERS` sets it); the rest wait.
 - Export cost is per *layer*, not per second. A flat document (rects,
   ellipses, text, a few clips) renders at 0.05–0.4 s per 1080p frame on the
   CPU; every node with `opacity` below 1, every isolated group, every drop

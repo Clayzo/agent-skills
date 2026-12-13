@@ -15,6 +15,11 @@ nothing, and how to make a stand-in face match a proprietary one.
   `"middle"` it sits half a line below the box's vertical centre.
   `align: "center"` centres the run inside `box.width`, so give the box the
   canvas width and put x at 0 to centre on the canvas.
+- Runs flow one after another on the same line, so a coloured word is its
+  own run inside a sentence. `\n` in a run starts a new line. `wrap` decides
+  the rest: `"word"` (the default with a `box`) breaks at spaces past
+  `box.width`, `"character"` between any letters, `"none"` only at `\n`.
+  A line is as tall as the largest `lineHeight` on it.
 - No font, no text. A run whose `fontAssetId` cannot be loaded, or whose
   family no loader supplies, draws nothing — no substitution, no error.
   `text.exact_shaping_unavailable` means the run's face was not found.
