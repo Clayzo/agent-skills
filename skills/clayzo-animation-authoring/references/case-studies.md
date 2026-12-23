@@ -74,4 +74,4 @@ outs that run in reverse, faster. Choose those five roles for a brief before
 choosing any shape — and let a role be empty on purpose: the striped
 wordmark has no backdrop, no container and no punctuation, and is the
 cleanest of the four. Which roles are filled is the mode (see
-`art-direction.md`).
+`graphic-ident.md`).

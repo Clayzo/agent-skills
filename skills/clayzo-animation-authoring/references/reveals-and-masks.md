@@ -24,6 +24,16 @@ one that is usually better than either: layering something opaque on top.
 
 ## Recipes
 
+**Image alpha matte.** Put the artwork and a transparent PNG in the same parent coordinate space. Put only the matte wrapper in the root list. With both inputs already positioned, give the wrapper an identity transform.
+
+```ts
+const masked = { ...base("masked", { x: 0, y: 0, outTick: end }),
+  type: "matte" as const, contentId: "ink", matteId: "cutout", mode: "alpha" as const };
+```
+
+Verify with a full-frame solid as ink before trying a thin glint. If the silhouette works, check the glint and mask overlap at the same tick. If the whole rectangle draws, check that the PNG has varying alpha. An opaque black and white map needs luminance copied to alpha first.
+
+
 **Corner flood.** A grey copy of the shape underneath; the coloured copy
 inside a group whose clip is a circle centred on the corner the flood starts
 from. Diameter track `0 → 2 × reach`, where reach is the farthest point of the

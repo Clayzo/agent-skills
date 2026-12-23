@@ -88,6 +88,20 @@ Errors throw from `assertValidAnimationDocument`; warnings (w) are in
 | `state_machine.condition_cycle` (w) | `always` transitions that can all hold at once chase each other. |
 | `state_machine.duplicate_name` (w) | Two states share a name; `setState(name)` finds the first. |
 
+### Reversible drag with a looping endpoint
+
+Put a scrub segment and a looping segment on adjacent markers. Match the last scrub pose to the first loop pose. Declare a number input named weather from 0 to 1 with default 0.
+
+```ts
+const machine = stateMachine({ initial: "crossing" })
+  .state("crossing", { marker: "crossing", playback: "scrub", scrubInput: "weather" })
+  .state("rain", { marker: "rain", playback: "loop" })
+  .when("crossing", "rain", { input: "weather", operator: "gte", value: 1 })
+  .when("rain", "crossing", { input: "weather", operator: "lt", value: 1 });
+```
+
+For a horizontal drag, let the host capture the pointer, clamp the horizontal fraction to 0–1 and update the input directly. Preserve vertical scroll and pinch zoom with `touch-action: pan-y pinch-zoom`. Handle cancellation and lost capture. Offer keyboard controls and check reduced motion. Test reversal during drag, release outside, re-grab and both sides of the loop boundary in a live player. A full-timeline seam test does not measure a single state's loop.
+
 ## Diagnostics to inspect
 - First response tick, landing tick, contrast range, flashes, frozen intervals, clipped focus/labels, and reduced-motion alternatives.
 

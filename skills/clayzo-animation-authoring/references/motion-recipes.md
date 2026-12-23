@@ -74,7 +74,7 @@ field.
 A teaser is not a widget. The hero and its container together span at least
 half the frame's width in landscape and 70 % of it in portrait; a tagline is
 at least 3 % of the frame height and a wordmark spans 70–85 % of the width
-(see `art-direction.md`). Check the
+(see `graphic-ident.md`). Check the
 settled frame at phone size (360 px wide) before timing anything: if the
 piece reads as a small object in a void, scale the composition, not the
 motion.

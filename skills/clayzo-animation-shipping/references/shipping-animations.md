@@ -29,6 +29,7 @@ primarily about file size — it is about what the artefact has to do.
 | The result must… | Produce |
 |---|---|
 | respond to a cursor, or expose inputs a page can set | `.clayzo` + a player |
+| loop as a standalone vector icon or logo | try `clayzo export doc.json out.svg --format svg` early. A single path cannot combine animated trim and morph in SVG export. Test the result in an image element at delivery size. The SVG export repeats. For a one-shot entrance, keep the original and set `animation-iteration-count:1` and `animation-fill-mode:both` in the delivered SVG stylesheet. Verify the resting pose after two durations and reapply the change when exporting again. |
 | play in a page you control, without interactivity | the document + a player |
 | go anywhere that takes video | `mp4`, or `mov` for alpha (both carry sound) |
 | be a still — thumbnail, poster, OG image | `png` |
@@ -82,8 +83,7 @@ and in CI over everything you ship.
 
 **`@clayzo/canvaskit-player`** when you cannot enumerate the documents in advance,
 when coverage says a document needs it, or when reference-renderer parity is an
-explicit requirement. It is identical to what the video export produces. It
-loads CanvasKit's wasm from unpkg unless `canvasKitUrl` points at your copy.
+explicit requirement. It is identical to what the video export produces. For production, serve the matching CanvasKit WASM from the application's own origin. Copy the full build from the lockfile-verified `canvaskit-wasm` dependency and set `canvasKitUrl` to its directory. Check that the player fetches the expected local binary. Leaving this option unset uses the player's external CDN default.
 
 If undecided, start with WebGL and make `checkCoverage` a build gate. CanvasKit
 is the deliberate fallback for unsupported constructs, design tools with
@@ -107,7 +107,10 @@ clayzo package hero.json hero.clayzo --poster 240   # also writes hero.poster.we
 The poster is the frame at that tick, snapped to a frame; the printed JSON
 gives the tick to pass as `posterTick`. Pick one where the artwork has
 settled: readers who ask for reduced motion also see it, unless the document
-has states.
+has states. Inspect the actual poster file. For a blank or incomplete 3D
+poster, compare `clayzo render-frame hero.json poster.png --tick 240` at
+the same tick. If the still is correct, supply it as the poster and verify
+that the host displays it before playback.
 
 Ship the `.clayzo`: it carries fonts, images and audio. A document JSON given
 to the component or `createPlayer` without `loaders` fetches its asset URIs
@@ -209,8 +212,9 @@ player.currentState;                // { id, name }; `player.states` lists them 
 A document's audio nodes play in both players and export with the video.
 
 - **Export:** mp4, webm and mov include the sound; other formats are silent.
-  `--no-audio` leaves it out. If an export says its ffmpeg can't export sound,
-  tell the person that `clayzo update` fixes it.
+  `--no-audio` leaves it out. If the bundled encoder is missing or lacks audio,
+  set `FFMPEG_BIN` to the absolute path of a compatible ffmpeg for that command.
+  Verify a short export with sound before committing to a long render.
 - **Players start muted**, and browsers allow sound only after a click or key
   press. Show a sound control when `player.hasAudio` and call
   `player.setMuted(false)` from it (`element.player.setMuted(false)` for

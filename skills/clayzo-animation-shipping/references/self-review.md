@@ -5,6 +5,22 @@
 - Treat diagnostics as evidence: fix errors, fix or explain every warning, and mark intent in the document where a check offers a way.
 - Re-review after every edit; never carry approval across revisions.
 
+## Watch the rough cut
+
+For an ambitious animation, compare the rough movement with the final sequence. Inspect the beginning, the hardest in-between and the consequence. If one still communicates everything, check whether the requested action actually unfolds. Can you see what makes this particular piece worth making? Check the concept, the artwork and the motion separately. If a generic subject or unfinished surface is carried by slick timing, return to the artwork. If the selected study lost its character during production, compare directly and restore what made it work. Then check the revised sequence in context.
+
+Judge the result against the actual goal. For a precise edit, compare with the supplied original at the requested size, including timing, final pose, transparency and unchanged areas. For a demo, watch once without narration or captions and see if the benefit reads. For an open brief, identify the specific moment that earns the intended feeling. If a flourish distracts from that goal, try the shot without it.
+
+For original work, give the first playable draft a viewing before final polish. Watch at delivery speed and size when playback is available. For interactions, try a partial gesture, a reversal and an unexpected second input. For a film, try watching once without sound. Where did your eye go? Could you follow the cause and effect without reading the prompt?
+
+Find the weakest interval and give yourself one specific note in viewer language. If the subject seems to teleport, compare the last clear pose with the first clear pose after the move. If the middle repeats, change the action or cut the repetition. If a collision feels weightless, check approach speed, contact and recoil before adding particles. Revise the cause and compare the same interval again. Keep the stronger take.
+
+For a quiet loop, inspect the encoded result at feed size. Compare widely separated poses and point to a change the viewer can see without zooming. A frozen picture also passes a seam check. If only fine noise survives, strengthen the intended movement and check again.
+
+For a synchronized pause, check both the start and the end of the gap in the exported picture and audio. A swell can enter before the picture returns. Distinguish measured silence from a perceived hush.
+
+If playback is unavailable, inspect close-spaced decoded frames with timestamps around the risk, plus the whole sequence at wider intervals. State what you actually checked. A clean report cannot judge the idea, the rhythm or the sound mix.
+
 ## Running it
 
 ```bash
@@ -43,6 +59,8 @@ stdout ends with a summary:
   `--full-resolution`. Each frame is labelled with its tick, time and why it
   was taken. Put a marker on every beat you need to see, and span a run of
   cuts with one marker.
+
+For motion inside a shader or 3D scene, the outer layer can sit still while the camera races through it. Ask for `--frames 16` to sample gaps between markers. Timing checks cannot see through the layer. Inspect the actual movie and sample the fastest handoff separately, for example `clayzo render-frame film.json dive.png --start 1560 --end 1920 --samples 12 --max-dimension 480` for 6.5–8 seconds at 240 ticks per second.
 
 ## Codes
 

@@ -60,20 +60,17 @@ dimensions, and a diagnostics count.
 
 ## Signing in
 
-`render-frame`, `review`, `package`, `export` and `preview` need a signed-in
-Clayzo account: `clayzo login` on the person's machine, or `CLAYZO_TOKEN` in
-CI. `clayzo doctor` says whether this machine is signed in. Where the CLI can't reach Clayzo (it says `CLAYZO_OFFLINE`), such as
-Claude's sandbox, call the Clayzo connector's `get_render_pass` and put the
-pass in `CLAYZO_TOKEN` for each command:
+Rendering, review, packaging, export and preview require an authenticated
+Clayzo session. Use the existing session. Check status with `clayzo doctor`.
+If authentication is missing, ask the user to sign in privately through their
+local CLI. In CI or a sandbox, use credentials provisioned by the host's
+secret manager. Keep credentials out of chat, command text, logs and files.
 
-```bash
-CLAYZO_TOKEN='clayzo_pass_…' clayzo render-frame hero.json sheet.png --samples 6 --max-dimension 320
-```
-
-A pass lasts an hour; get a new one when the CLI says it expired. If the
-connector isn't connected, ask the person to connect Clayzo rather than
-rendering some other way. Nobody can open `clayzo preview` from a sandbox, so
-deliver with `clayzo export`.
+On `CLAYZO_OFFLINE`, retry from a connected environment or use an offline
+render pass already injected by the host. If neither is available, continue
+authoring and state which checks remain unverified. Never request or retrieve
+a pass into the conversation. A remote preview may be unreachable from the
+user's device. Prefer an exported file in that case.
 
 ## The preview server
 

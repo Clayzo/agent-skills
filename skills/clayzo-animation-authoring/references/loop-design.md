@@ -5,6 +5,11 @@
 - Hide unavoidable discontinuity behind an intentional cut, occlusion, or hold.
 - Review seam pairs, not only the first and last isolated frames.
 
+For periodic motion, key one complete cycle including the end boundary.
+At 240 ticks per second and 30 fps, a four-second sway in degrees can use
+`keyed("sway", Array.from({ length: 31 }, (_, i) => [i * 32, 3 * Math.sin(2 * Math.PI * i / 30)] as const))`.
+Keep the first pose at the end boundary, not on the last displayed frame.
+
 ## Measuring the seam
 
 ```bash

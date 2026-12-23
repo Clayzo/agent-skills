@@ -80,6 +80,52 @@ fn point(p: Point3D) -> PointOut3D {
 - A pointer binding can drive a parameter: `target: { kind: "scene3d-parameter", nodeId, objectId, parameter: "progress" }` (`axis` for one component of a vector); `add` and `multiply` compose with the keyed value.
 - The full contract (the file format, the hook's inputs and helpers, budgets, fallbacks) is the point fields guide, `docs/scene3d-point-fields.md` in the Clayzo repository.
 
+### Photograph → particles → lettering → photograph
+
+Start with one approved photo. A depth pass gives visible pixels relief. For a shallow orbit, sample it directly. For a large turn, bring in a mesh. Use [image direction](image-direction.md) for depth generation and decoding.
+
+1. Decode the photo to straight RGBA8. Align a near-white depth image (0 far, 1 near) to the same crop. Inspect edges against the source. A separate object mask controls where to spend points. Extract the alpha channel of a transparent cutout explicitly because RGB(A) channels are read as luminance.
+2. Call `sampleImagePoints({ rgba, width, height, count, seed: 42, depth, mask, plane: { width: 4, depth: 0.6 } })`. Start small. To keep a faint background, supply a custom `density(x,y)` with a low floor and more weight on the subject and edges. It **replaces** alpha × mask, so multiply by source alpha yourself when needed. Optional aligned `normalMap` adds normals. A material mask can replace one of the four attributes for selective glints. Default attributes are depth, mask, light and edge. Generate only missing passes that visibly help.
+3. Sample the filled word outline at the same count with `sampleTextPoints({ path, count, seed: 42, plane: { width: 4 } })`, or supply text, CanvasKit and font bytes. Run `matchPoints(photo, letters)` once, save `encodePointSet(set)` bytes as a relative .czpts asset and register `pointsAsset("field", "field.czpts", set)`. Keep the same point indices across all poses.
+4. Key morph progress 0 → 1 → 0. For a spiral, use the point hook above and rotate the interpolated position around the centre with a keyed twist that vanishes at both endpoints. Use stable per-point randomness. Hold the word still, then reverse. For scrubbing derive the pose from progress, never previous frames. Check silhouette, mid-flight, lettering, return and a backwards seek. The point hook runs inside Clayzo's rendering pipeline and does not expose arbitrary compute dispatch.
+
+#### Sample a photo and a font in Node
+
+Use the project's `canvaskit-wasm` package (add it locally if needed). This .mts fragment takes a JPEG, a **grayscale** near-white map and a font you may use. Use an outlined SVG path instead for exact art-directed lettering.
+
+```ts
+import { readFileSync, writeFileSync } from "node:fs";
+import CanvasKitInit from "canvaskit-wasm";
+import { sampleImagePoints, sampleTextPoints, matchPoints, encodePointSet, pointsAsset } from "@clayzo/animation/authoring";
+
+const kit = await CanvasKitInit();
+function pixels(file: string) {
+  const image = kit.MakeImageFromEncoded(readFileSync(file));
+  if (!image) throw new Error("Cannot decode " + file);
+  try {
+    const width = image.width(), height = image.height();
+    const values = image.readPixels(0, 0, { width, height, colorType: kit.ColorType.RGBA_8888,
+      alphaType: kit.AlphaType.Unpremul, colorSpace: kit.ColorSpace.SRGB });
+    if (!(values instanceof Uint8Array)) throw new Error("Expected RGBA8");
+    return { width, height, values: values.slice() };
+  } finally { image.delete(); }
+}
+const { width, height, values: rgba } = pixels("photo.jpg");
+const depth = pixels("near.png");
+const shared = { count: 40000, seed: 42 };
+const photo = sampleImagePoints({ ...shared, rgba, width, height, depth, plane: { width: 4, depth: 0.4 } });
+const letters = sampleTextPoints({ ...shared, text: "TITLE", canvasKit: kit,
+  fontBytes: readFileSync("brand.ttf"), letterSpacing: 0.18, plane: { width: 3 } });
+const set = matchPoints(photo, letters);
+writeFileSync("field.czpts", encodePointSet(set));
+const field = pointsAsset("field", "field.czpts", set); // document assets: { field }
+```
+
+- Inspect channels before sampling. For a displacement PNG with nearness in red and green/blue fixed at 128, use `{ ...depth, values: depth.values.filter((_, i) => i % 4 === 0) }` as the depth input. Verify which end is near. Grayscale conversion flattens the range. Only use `clayzo image depth --decode` on the original rainbow pass from that command.
+- If points must register with a flat photo at rest, perspective shifts pixels with Z. For a camera at (0,0,d) facing the origin, multiply each origin's x and y by (d − z) / d before matching. Check silhouette edges before adding orbit. Feather density at the crop to hide a hard rectangle.
+- Test the densest word first. Additive points pile up to white. Reduce size or multiply the hook's RGB by a keyed gain as the word forms. Geometry intensity is static. Keep **at most eight named parameters** in the hook. Put fixed values in WGSL. On validation failure print the error's diagnostics.
+- In a custom hook start with `var out = point_rest(p);` and use `point_morph(p, out, params().progress, 0.25, 0.1, 0.0)` to update out before returning out. Last three arguments are stagger, arc in metres and target index as f32. Other helpers are `point_scatter(p, out, amount, stagger, radius, turbulence)` and `point_vortex(p, out, amount, stagger, radius, turns, arms, phase)`. Scalar arguments are f32. `point_window(t, p, stagger)` delays by stagger × (60% stable randomness + 40% left-to-right position). For a strict directional wipe compute the delay yourself.
+
 ## Many copies
 `instances` draws one object many times in one go (up to 100,000): crowds, forests, confetti, debris, studs. Give `count` and an `area` (`box`, `disc`, `ring`, `sphere`, `grid`, `line`, with `size`), or exact `positions`, with `rotations` (degrees, as `transform.rotation`) and `scales` (one number each) giving each placed copy its own turn and size: a school milling in a ring. `timeOffset` sets each copy's clock apart, for deforms that move on their own and a displacing shader's `time` (a model's clip plays in step): a number spreads them over that many seconds, a list (with `positions`) gives each its own, so fish swim and crowds sway out of step. `rotate` (degrees per axis), `scale` (`[min, max]`), `colors` (each copy picks one) and `brightness` (one number, 0–1: how far each copy's brightness strays from the material's) vary them, all from `seed`. The copies stay put inside the object: move, turn or scale the object to move them all. For copies that each fly or fall, use particles. `terrain: "ground"` stands each copy on that terrain object's ground, image-shaped ones included; `sink` (metres at scale 1) beds them in, about a third of a rock's size.
 
@@ -98,7 +144,7 @@ fn point(p: Point3D) -> PointOut3D {
 - Grooming fibres (fur, down, hair, grass, carpet): `comb` (`{ x, y, z }` in the object's space; its tangent along the surface is where fibres lean, length 1 lies flat), `clump` (0–1) with `clumpSize` (metres), `tousle` (0–1, a random lean), `lengthVariation` (0–1) with `variationSize` (metres), `patternLength` (0–1, length where the material's `pattern` shows: stripes, bald patches, mown grass), `softTips` (0–1), `scatter` (0–1, a glowing fringe against the light), `selfShadow` (0–1, a coat darker deep down) and `rootColor`. Fibres run from `rootColor` to the fuzz `color` at their tips, each shown as given and the surface colour when left out; painted blob patches shift by the same amount. `materials3d.down(color, tip)` is fluffy down to start from. Grooming costs about three times plain fibres: on a laptop GPU at 1080p, a groomed character a third of the frame tall takes about 5 ms at 32 shells and 1.5 ms at 16, and filling the frame about 14 ms at 32. Use 32–40 shells for video; for live pieces keep 16 and the character small.
 - Soft translucency: `subsurface` (0–1) lets light wrap past the shadow line and makes thin edges glow against the light, tinted by `subsurfaceColor` (default the material's colour): felt, skin (a warm red), wax, fruit, snow (a pale blue). It costs almost nothing.
 - `materials3d.eye(iris, { irisSize, pupilSize, depth, catchlight })` on a `sphere`: an iris under a curved cornea, a pupil and a crisp catchlight that follows the key light. It looks along the sphere's +z, so aim it with `rotation` or `lookAt`; key `pupilSize` to dilate. Cartoon eyes take `irisSize` 0.75–0.85.
-- Glass, water and gems: `transmission` (0–1) shows what is behind, bent by `ior` (1.33 water, 1.5 glass, 2.4 diamond) over `thickness` metres, blurred by `roughness` (frosted glass at 0.3) and tinted by `color`. `materials3d.glass()` is clear glass. Glows and particles behind or inside it show through it. Glass casts a full shadow; set `castShadow: false` on clear panes.
+- Glass, water and gems: `transmission` (0–1) shows what is behind, bent by `ior` (1.33 water, 1.5 glass, 2.4 diamond) over `thickness` metres, blurred by `roughness` (frosted glass at 0.3) and tinted by `color`. `materials3d.glass()` is clear glass. Glows and particles behind or inside it show through it. To judge refraction, place a striped card behind the glass and check the actual camera angle. A high camera may see the floor through a low object instead of the card. Compare two thicknesses at the object's scale before adjusting the lighting. Glass casts a full shadow; set `castShadow: false` on clear panes.
 - `sparkle` adds glints that flash as the view or a light moves: snow, frost, sand, glitter, metal flake. A number is the `amount` (about 20–40 with bloom); `size` is metres between glints (default 0.02) and `density` the share that glint (0–1). Glints are fixed to the object, so a still view holds still.
 - `relief: { depth, size }` (metres) roughens a surface with fine noise, no map: snow, plaster, stone, sand. Depth about a tenth of size.
 - `shadowCatcher: true` on a floor draws only the shadows falling on it. With the default transparent background, the 3D sits on top of the 2D design with a real shadow.
@@ -197,6 +243,7 @@ effects: { bloom: { intensity: 0.35 }, shader: postShader({
   }`,
 }) },
 ```
+- For a continuous pullback from a shader into geometry, pick a feature that survives the change in scale. Drive both from one keyed screen position and one visible height in scene units. For a perspective camera looking straight at that plane, its distance is `height / (2 * Math.tan(fov * Math.PI / 360))` with vertical FOV in degrees. Animate the logarithm of height for very large zooms, then exponentiate before computing distance. If the near plane clips the close-up, let the shader cover it until both views agree. Check the landmark on either side of the reveal at full size.
 - Read colour through `post_scene`: declaring bindings, textures or samplers is refused (`scene3d.post_shader`), as is code over 32 KB or no `fn post`. Errors in it are reported under `effects` with your line numbers; until it compiles, or if it fails, the picture composites as if it had none (exports stop with the error).
 
 ### Thread a 2D layer through a 3D object
@@ -288,7 +335,7 @@ objects: [
 - `wave` (`amount` metres, `wavelength`, `speed` waves a second) ripples along the normals: flags, cloth, water. For thin rods and strands, use `bend` instead. `noise` (`amount`, `scale`, `speed`) makes lumps and wobble. `inflate` pushes the surface out.
 
 ## Light and look
-- `art-direction.md` holds for 3D (one idea, full scale, a committed palette, one punch), except its flat-colour rules: in 3D, shading, shadows and glow are what show form, so keep the palette in the materials and the background and let the light model them.
+- Let lighting reveal the form. Carry the palette through the materials and the background.
 - `environment.sky` (`zenith`, `horizon`, `ground`) sets the gradient; the horizon meets the ground in a hard line, so keep `ground` near `horizon` when the horizon shows.
 - `environment.preset` gives the soft light all around and the reflections: `studio` (default), `sunset`, `dawn`, `night`, `overcast` or `neutral`. `background` is `transparent` (default: 2D shows through), `environment` or `color`.
 - `environment.shader` draws a sky you write: `fn sky(dir: vec3f, time: f32, params: SkyParams) -> vec3f`, linear light toward `dir` (y up). It stands behind the scene and lights it, reflections included, in place of the preset or map; `lighting: false` keeps the preset's light, and a number (keyable) sets how strongly it lights apart from how bright it shows: a vivid aurora behind a scene lit at 0.3. `params` work as in material shaders (`params.name`), as do the noise helpers; one that reads `time` moves on its own. Night, aurora and stars:
@@ -377,6 +424,7 @@ With `params: { zenith: "#03050d", horizon: "#16233f", low: "#2dffa0", high: "#9
   - `ambientOcclusion`: darkens creases and where objects meet the floor, so they sit on it instead of floating. `radius` is how far a surface looks for others in world units (about a quarter of the main object's size; default 0.5), `intensity` 1 natural, 2 strong. Worth it for any scene with a floor; on the web it costs one extra pass, cheaper than a second shadow
   - `depthOfField`: `focusObject` (an object id, followed as it moves; for a group or model, everything it draws stays sharp), `focusPoint` (a spot in the scene, such as a character's eyes; one at or behind the camera warns, and focus holds at half its distance) or `focusDistance` (metres from the camera), and `aperture` (f-number: 1.4 strong, 2.8 default, 8 subtle), `maxBlur` (share of the picture's height, default 0.025). Blur follows distance from focus relative to the camera's distance: with the camera 2–3 m away, f/2.8 already softens things 0.5 m behind. `focusRange` (metres either side of focus) keeps a band sharp, such as a whole group of characters. For a rack focus, key `focusObject` from one id to the next: focus moves with the keys' easing, and a hold key cuts. Prefer these to computing `focusDistance` yourself, which drifts as things move.
 - Camera: `orbit` (`azimuth`, `elevation`, `distance` around `target`; animate `azimuth` for a turntable) or `position` and `target`. `fov` is vertical (20–40 for products, wider for drama). `orthographicHeight` gives an isometric look. Under it, depth of field blurs by metres from focus, not by distance from the camera: f/2.8 smears everything a metre off focus to `maxBlur`, so use `aperture` 8–16 or a `focusRange` that covers the subject. Volumetrics still march from the camera's `position`, no further than `volumetrics.distance` (default 40 m): keep an orthographic camera within that of what should glow, or raise `distance`. For glowing orbs, an `emissive` sphere with bloom reads the same under any camera.
+- Camera roll turns the picture around the viewing axis. With the camera and target fixed, positive `roll` rotates the image clockwise in degrees. At +90 the top of a tower points right. For a continuous bank through 180°, key 170 → 190 instead of 170 → −170 to avoid a long spin. Render the approach, the bank and the exit with a visible landmark before adding blur.
 - Cuts: give `cameras: [{ id: "wide", ...camera }, { id: "close", ..., depthOfField }]` and `activeCamera: keyed("cut", [[0, "wide"], [240, "close"]])`. Each key cuts at once, motion blur never blends across a cut, and a camera's `depthOfField` replaces the scene's while it draws. Cut inside one scene rather than copying the world into a scene per shot. Motion blur also never crosses a hold key that jumps the camera, nor a hold key, on/off switch or light change within a tenth of a second of a cut, so set changes at a cut never smear. Still cut with `cameras`: review reports a camera's jump as motion.
 - A hit area can be one 3D object: `{ id: "over-orb", nodeId: "hero", object: "orb", shape: "circle" }`. It is where that object (or a group's parts) is on screen each frame, so hover, press and click follow it as it and the camera move, and drive bindings and state machines like any hit area. Web players only for now.
 - To lean the camera toward the cursor, bind the node's `cameraOrbit` (`x` azimuth and `y` elevation in degrees, `z` distance) with `add`, through `map-range` and a `damp` step: 5–10° round and 3–6° up or down.

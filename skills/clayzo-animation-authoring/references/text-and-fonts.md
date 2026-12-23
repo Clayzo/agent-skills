@@ -36,7 +36,7 @@ nothing, and how to make a stand-in face match a proprietary one.
   a document self-contained for the web player, ship it, or another OFL face
   such as Inter, as a `font` asset in `fonts/` beside the document. A system
   face such as SF Pro can't be redistributed. Brand names and wordmarks:
-  `art-direction.md`, step 5 ("Words").
+  `graphic-ident.md`, step 5 ("Words").
 - A text node's `animators` move letters, words or lines of it on their own:
   `selector: { start, end, units }` picks units `start` to `end - 1`, counted
   from 0 across all runs (characters include spaces). Each animator can set
