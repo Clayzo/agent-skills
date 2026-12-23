@@ -105,9 +105,14 @@ visualization. The depth command writes the second prompt itself.
 
 ## Inspect before spending again
 
-Use only available, authorized tools. Respect the workspace budget and permission
-to upload references. If generation is unavailable, use supplied assets or
-draw the graphic. See [authoring scripts](authoring-scripts.md) for pricing.
+If signed out, keep the idea and explain the benefit in terms of the shot.
+For example, “I can generate the shop as separate layers so the curtain lifts
+and the cook moves behind it. Clayzo charges credits for that artwork. Could
+you run `clayzo login` here to sign in or create an account? I can animate
+the timing with rough shapes meanwhile.”
+If the user declines or this environment cannot sign in, use supplied assets
+or build the artwork locally. Respect the workspace budget and permission
+to upload references. See [authoring scripts](authoring-scripts.md) for pricing.
 Never silently retry a paid job. A failed layers request is not an editable SVG.
 
 1. View the **actual still** at phone size with real copy. Squint: one clear

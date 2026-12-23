@@ -340,7 +340,12 @@ cutouts with `--transparent`. A shallow camera move can use a single depth map.
 - A draft takes seconds and is a usable result: explore in drafts, then make
   the keeper at standard, with `--transparent`, `--layers` or an upscale if the
   piece needs them.
-- Image generation requires a signed-in account. An offline render pass cannot spend credits.
+- Local SVG inspection and import, depth decoding and animation need no login.
+  For hosted generation, check `clayzo credits` once you know which assets
+  would help. On `CLAYZO_AUTH_REQUIRED`, explain the plan and ask the user
+  to run `clayzo login` privately where the CLI runs. Keep credentials and
+  codes out of chat. Signing in alone does not authorize spending credits
+  or uploading references.
 - Errors are JSON on stderr, and a failed or refused image costs nothing. Exit
   code 3 with `CLAYZO_CREDITS_REQUIRED` means the workspace is out of credits:
   stop, and give the person its `needed`, `balance` and `topUpUrl`.

@@ -5,6 +5,8 @@ description: Ship an existing Clayzo animation as a web playback artifact, in an
 
 # Clayzo animation shipping
 
+Local preview, rendering, review, packaging and export need no login. Run them directly.
+
 Always read [shipping animations](references/shipping-animations.md).
 
 Before final output, read both [previewing work](references/previewing-work.md) and [self-review](references/self-review.md). If the artifact loops, also read [loop design](references/loop-design.md).

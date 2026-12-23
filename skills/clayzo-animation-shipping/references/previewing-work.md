@@ -58,19 +58,11 @@ it: a 1920×1080 document sampled six times is a large image to look at, and
 Both commands print JSON to stdout with the output path, the ticks rendered,
 dimensions, and a diagnostics count.
 
-## Signing in
+## Local access
 
-Rendering, review, packaging, export and preview require an authenticated
-Clayzo session. Use the existing session. Check status with `clayzo doctor`.
-If authentication is missing, ask the user to sign in privately through their
-local CLI. In CI or a sandbox, use credentials provisioned by the host's
-secret manager. Keep credentials out of chat, command text, logs and files.
-
-On `CLAYZO_OFFLINE`, retry from a connected environment or use an offline
-render pass already injected by the host. If neither is available, continue
-authoring and state which checks remain unverified. Never request or retrieve
-a pass into the conversation. A remote preview may be unreachable from the
-user's device. Prefer an exported file in that case.
+Preview, rendering, review, packaging and export work without signing in.
+Run them directly, even in a signed-out agent sandbox. If the user can't
+reach a remote preview server, share an exported file instead.
 
 ## The preview server
 
