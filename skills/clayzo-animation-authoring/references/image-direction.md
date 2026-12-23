@@ -107,8 +107,8 @@ visualization. The depth command writes the second prompt itself.
 
 If signed out, keep the idea and explain the benefit in terms of the shot.
 For example, “I can generate the shop as separate layers so the curtain lifts
-and the cook moves behind it. Clayzo charges credits for that artwork. Could
-you run `clayzo login` here to sign in or create an account? I can animate
+and the cook moves behind it. Generating the artwork uses credits. New
+workspaces start with 50 free credits. Could you run `clayzo login` here to sign in or create an account? I can animate
 the timing with rough shapes meanwhile.”
 If the user declines or this environment cannot sign in, use supplied assets
 or build the artwork locally. Respect the workspace budget and permission

@@ -342,7 +342,8 @@ cutouts with `--transparent`. A shallow camera move can use a single depth map.
   piece needs them.
 - Local SVG inspection and import, depth decoding and animation need no login.
   For hosted generation, check `clayzo credits` once you know which assets
-  would help. On `CLAYZO_AUTH_REQUIRED`, explain the plan and ask the user
+  would help. On `CLAYZO_AUTH_REQUIRED`, explain the plan and mention that
+  new workspaces get a one-time grant of 50 free credits. Ask the user
   to run `clayzo login` privately where the CLI runs. Keep credentials and
   codes out of chat. Signing in alone does not authorize spending credits
   or uploading references.

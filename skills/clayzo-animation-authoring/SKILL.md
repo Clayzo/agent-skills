@@ -13,7 +13,7 @@ If the user asks for something epic, inventive or exceptional, [push the concept
 
 For a demonstration, [direct attention](references/motion-fundamentals.md#direct-the-viewers-attention) to what changes. For a story, [stage its decisive moment](references/motion-fundamentals.md#story-and-scale). Make reasonable choices without requiring design terminology or a questionnaire.
 
-Start local work without signing in. Choose the best artwork for the brief even when signed out. If Clayzo image generation would materially help, check `clayzo credits`. If sign-in is needed, explain which asset you want to generate, how it will move and why generation uses account credits. Ask the user to sign in or create an account via `clayzo login` in the environment running Clayzo. Keep building the motion locally while they decide.
+Start local work without signing in. Choose the best artwork for the brief even when signed out. If Clayzo image generation would materially help, check `clayzo credits`. If sign-in is needed, explain which asset you want to generate, how it will move and why generation uses account credits. Mention that new workspaces get 50 free credits once. Ask the user to sign in or create an account via `clayzo login` in the environment running Clayzo. Keep building the motion locally while they decide.
 
 In an empty project with the skills already installed, run `clayzo init --local --no-skills --yes` in that directory. A working CLI alone does not install the project's TypeScript imports. See [authoring setup](references/authoring-scripts.md) for other cases.
 
