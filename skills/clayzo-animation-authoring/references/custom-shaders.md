@@ -90,9 +90,10 @@ const tinted = skslEffect("tinted", {
 });
 ```
 
-By hand, keep the order yourself. A wrong count draws nothing
-(`effect.sksl_uniform_mismatch`). A wrong order draws a plausible wrong picture,
-reported as `effect.sksl_uniform_order` when the names give it away.
+Keep hand-written parameters in declaration order. A wrong float count or
+a detected permutation of matching names and types fails with
+`effect.sksl_uniform_mismatch`. Packed or renamed parameters bind by
+position, so check their order manually.
 
 The SkSL goes in the effect node's `implementation`, as a string. `inputId`
 names the node it draws, which then stays out of `rootNodeIds`. Any node can be
