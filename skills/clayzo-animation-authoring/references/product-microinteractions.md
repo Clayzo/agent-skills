@@ -116,7 +116,9 @@ const document = withInteraction(
 
 - Animate every property that changes with `tween` or `swap` from the same
   timeline, so the segments meet without a jump.
-- At 30 fps pass `frameTicks: 8` (ticks per second over frames per second).
+- At 30 fps and 240 ticks per second, use `toggleTimeline({ frameTicks: 8, durationTicks: 64 })`.
+  Omitting `durationTicks` rounds 60 ticks to the nearest whole frame (64 here).
+  An explicit duration must be a whole number of frames.
 - With your own markers pass `markers: { off, enable, on, disable }`. The way
   on must end on the `on` pose and the way off on the `off` pose. A pose whose
   marker says `payload: { loop: true }` loops.
