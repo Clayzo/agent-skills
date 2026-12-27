@@ -259,7 +259,9 @@ heavy.
 ## iOS and macOS
 
 The Swift package `https://github.com/Clayzo/clayzo-swift` (product `Clayzo`,
-iOS 16+, macOS 13+) plays the same `.clayzo`, states included.
+iOS 16+, macOS 13+ on Apple silicon) plays the same `.clayzo`, states included.
+Pin a published Swift tag matching the CLI. Measure the stripped app archive
+on your target rather than estimating install size from the package zip.
 
 ```swift
 import Clayzo
@@ -294,7 +296,11 @@ struct UploadButton: View {
 - `inputs` apply as their values change. `state` (an id or name) is a
   command: the machine goes there when the value changes, and starts there.
 - A finger is the pointer: touching enters and presses, lifting releases and
-  clicks, and it leaves on the next frame. There is no hover.
+  clicks, and it leaves on the next frame. Touch has no hover. On macOS
+  the mouse can enter and leave a hit area before any press.
+- Supply a localized label and a real activation action for a button. Use
+  native controls for multiple targets. Check keyboard activation, VoiceOver
+  and Reduce Motion on the target device.
 - `isPlaying`, `isMuted` (true until your sound control sets it false; pass
   `audio: bundle.audio` too), `loops` (plain timelines only), `label:` or
   `decorative: true`;
@@ -308,4 +314,11 @@ struct UploadButton: View {
   family.
 - UIKit and AppKit: `try ClayzoPlayerView.make()` and `try view.load(bundle)`,
   then `setInput`, `fire`, `setState(_:instant:)`, `currentState` and
-  `reducesMotion`.
+  `reducesMotion`. In versions with manual playback, set
+  `view.isManuallyDriven = true` before loading, call `view.step(by: 1.0 / 60.0)`
+  per silent frame, then set it false to resume. Check the pinned interface.
+- Neither Apple player decodes video nodes. Export footage and expensive
+  compositing offline for AVPlayer. Keep interactive layers in a separate
+  overlay driven by movie time. For live camera effects the app supplies
+  tracking and segmentation. Profile GPU time on a phone at target resolution
+  and check `lastStats.unsupported` before shipping.
