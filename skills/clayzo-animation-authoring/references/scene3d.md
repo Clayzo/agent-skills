@@ -289,6 +289,59 @@ if the atlas exceeds 4096 pixels per side. Test at the steepest angle and
 increase the gutter if neighbouring frames leak. Keep interactive controls
 outside the bake.
 
+### Match a moving camera to a plate
+
+Use `solveMatchmove` for a shot with a known fixed lens and measured landmarks.
+Start with undistorted square pixels, principal point at the image centre,
+origin top left, x right and y down. Vertical FOV in degrees is
+`360 / Math.PI * Math.atan(height / (2 * focalLengthPx))`. Keep the scene
+box centred at plate size above the footage. Apply any crop to both together.
+
+For a rectangular screen, measure its width and height in metres. Follow
+the **same physical corners** in top-left, top-right, bottom-right,
+bottom-left order from the front, even during a bank. Here a 3.2 × 1.8 m
+screen moves 60 pixels right over one second at 240 ticks per second.
+Replace the two measurements with your own tracks and the colour with
+`material: { map: "chart" }` for a registered image asset or the atlas
+material above.
+
+```ts
+import { matchmoveScreen, scene3d, solveMatchmove } from "@clayzo/animation/authoring";
+
+const board = matchmoveScreen("board", {
+  widthMeters: 3.2, heightMeters: 1.8, material: { color: "#164356" },
+});
+const { camera, samples } = solveMatchmove("take", {
+  width: 1920, height: 1080, fovYDegrees: 90, maxErrorPx: 2,
+  frames: [
+    { tick: 0, points: board.points([{ x: 672, y: 378 }, { x: 1248, y: 378 },
+      { x: 1248, y: 702 }, { x: 672, y: 702 }]) },
+    { tick: 240, points: board.points([{ x: 732, y: 378 }, { x: 1308, y: 378 },
+      { x: 1308, y: 702 }, { x: 732, y: 702 }]) },
+  ],
+});
+const overlay = scene3d("overlay", {
+  width: 1920, height: 1080, x: 960, y: 540, outTick: 241, camera, objects: [board.object],
+});
+console.table(samples.map(({ tick, rmsPx, maxErrorPx }) => ({ tick, rmsPx, maxErrorPx })));
+```
+
+The board centre is the world origin, +Y up, +Z out of the screen. Add
+native objects there. A moving board gives camera motion relative to that
+board. For a static set, supply each frame's points directly as pairs like
+`{ world: { x: 1, y: 0, z: -2 }, pixel: { x: 842, y: 518 } }`. Use four
+or more well-spaced coplanar points or at least six spread across different
+depths. Avoid lines and edge-on views. Supply increasing document ticks,
+sample fast moves every frame and split at cuts. Each pose is independent.
+Position, target and unwrapped roll interpolate linearly between samples.
+
+Inspect `samples[i].errorsPx` in input order. A miss over the limit
+(default 3 px) fails that tick. Recheck bad pairs and lens settings.
+Hold back a landmark at another depth and compare with `projectToScreen`
+at several ticks. A small flat or distant screen can fit its corners yet
+give uncertain depth. The solve needs measured pairs. It does no feature
+tracking, automatic scene reconstruction or lens estimation.
+
 ## Characters
 Build a character as one blob whose parts ride bones, with its root at its feet:
 - A part's `bone` names a `group` inside the blob (its child, or another bone's). A bone rests at its first position, unturned (or at its `transform.rest`, when its first key is already posed); turning, moving or squashing it from there bends its parts, blended smoothly across the joins, on one surface with its coat and shadow. Parts without one stay with the blob; carves and paint follow what they are cut into. `lookAt` and `jiggle` work on bones, and anything parented to a bone (eyes, lids, a hat) rides it.
