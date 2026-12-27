@@ -59,8 +59,10 @@ The host sets `progress` as the work runs and fires `reset` afterwards.
   pulls every other state into its target while its condition holds, so name
   the state it leaves from.
 - `viaMarker` plays that marker's ticks on the way in, already in the new
-  state. Going back mid-via reverses it from where it is, so author vias that
-  read well backwards.
+  state. A transition back with no `viaMarker`, or the same one, reverses it
+  from where it is, so author vias that read well backwards. One with a
+  different `viaMarker` jumps to that marker's start: for a switch use the
+  recipe below.
 - Under reduced motion the players show each state at its last frame (vias
   and `once` states jump to their end, `complete` still fires), so make every
   state's last frame read on its own. Touch screens have no hover: a touch
@@ -87,6 +89,76 @@ Errors throw from `assertValidAnimationDocument`; warnings (w) are in
 | `state_machine.unreachable_state` (w) | Nothing leads to the state; only `setState` enters it. |
 | `state_machine.condition_cycle` (w) | `always` transitions that can all hold at once chase each other. |
 | `state_machine.duplicate_name` (w) | Two states share a name; `setState(name)` finds the first. |
+
+### Reversible switch
+
+For a switch, checkbox or play and pause button, do not write the states or
+the button's listeners by hand. `toggleTimeline` lays out off, the way on, on
+and the way back. `withReversibleToggle` adds states that turn round where
+they are when interrupted, in the web and Swift players.
+
+```ts
+import { base, pressSquashMacro, toggleTimeline, withInteraction, withReversibleToggle } from "@clayzo/animation/authoring";
+
+const timeline = toggleTimeline({ durationTicks: 60 });   // 250 ms each way at 240 ticks a second
+const thumb = base("thumb", {
+  position: timeline.tween("thumb.x", { x: 339, y: 42, z: 0 }, { x: 363, y: 42, z: 0 }),
+  outTick: timeline.durationTicks,
+});
+const runs = timeline.swap("status.copy", offRuns, onRuns);  // text changes halfway
+// scene: timing.durationTicks and the composition's are timeline.durationTicks,
+// markers: timeline.markers, design.tokens.looping: false
+const document = withInteraction(
+  withReversibleToggle(scene, { hitArea: { nodeId: "row" } }),
+  [pressSquashMacro({ nodeId: "thumb", hitAreaId: "toggle", scale: 0.92 })],
+);
+```
+
+- Animate every property that changes with `tween` or `swap` from the same
+  timeline, so the segments meet without a jump.
+- At 30 fps pass `frameTicks: 8` (ticks per second over frames per second).
+- With your own markers pass `markers: { off, enable, on, disable }`. The way
+  on must end on the `on` pose and the way off on the `off` pose. A pose whose
+  marker says `payload: { loop: true }` loops.
+- The states are `off`, `enabling`, `on` and `disabling`; the trigger input is
+  `toggle`. On is `on` or `enabling`. In a native app, put the player inside
+  the platform's own toggle or button and fire `toggle`.
+- In the last tick of a transition (about 4 ms) an interruption cuts to the
+  pose it came from instead of reversing.
+
+On a page the canvas goes inside a real button. `connectToggle` gives it
+`role="switch"` and `aria-checked`, answers Space, Enter, pointer, touch and
+assistive technology once each, and follows reduced motion:
+
+```html
+<style>
+  .switch { display: block; width: min(100%, 400px); padding: 0; border: 0; background: none; }
+  .switch:focus-visible { outline: 3px solid; outline-offset: 3px; }
+  .switch canvas { display: block; width: 100%; aspect-ratio: 400 / 84; }
+  .switch:disabled > * { pointer-events: none; }
+</style>
+<button class="switch" type="button" role="switch" aria-checked="false" aria-label="Normalize volume" disabled>
+  <canvas aria-hidden="true"></canvas>
+</button>
+```
+
+```ts
+import { createPlayer } from "@clayzo/webgl-player";
+import { connectToggle } from "@clayzo/webgl-player/toggle";
+
+const player = await createPlayer({ canvas, document, loaders, adaptiveResolution: false });
+player.play();
+const toggle = connectToggle(button, player, { checked: saved, onChange: save });
+button.disabled = false;
+toggle.setChecked(true);   // from the page: animates, and does not call onChange
+```
+
+`@clayzo/canvaskit-player/toggle` is the same function; create that player
+with `resolution: "display"` instead of `adaptiveResolution: false`. Call
+`toggle.disconnect()` before disposing the player. With `ClayzoPlayer` or
+`<clayzo-player>` inside the button, mark it `decorative` and connect in
+`onReady` or on `ready`. A plain setting that only slides a thumb needs no
+animation runtime: use the platform's own control.
 
 ### Reversible drag with a looping endpoint
 
