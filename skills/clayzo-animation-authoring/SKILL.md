@@ -57,6 +57,7 @@ Load only the additional references the brief needs:
 - Weave a title through a ring, attach a caption to a moving object, or put animated graphics on a tablet: see the depth, label and screen sections of [3D scenes](references/scene3d.md). Check what is baked versus live.
 - Flat UI glass or backdrop refraction: [glass and refraction](references/glass-refraction.md)
 - Duotone palettes or ordered dithering: [duotone and dither](references/duotone-dither.md)
+- Smoke, ink, dye or anything that must roll up, hit walls and mix: [fluid simulation](references/fluid-simulation.md). Simulated once, then baked.
 - Distort or recolour an already drawn layer with SkSL: [custom shaders](references/custom-shaders.md)
 - Tiled backdrops, lattices, stripes, pixel chains, dot rings, or any repeated unit: [pattern systems](references/pattern-systems.md)
 - Fills that flood, wipe, drain, or open from a point or edge, clip paths, mattes: [reveals and masks](references/reveals-and-masks.md)
