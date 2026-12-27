@@ -96,7 +96,7 @@ fn point(p: Point3D) -> PointOut3D {
    await writeFile("field.asset.json", JSON.stringify(asset));
    ```
 2. For timing, camera, size or WGSL edits, load the saved record into `assets.field` and keep its relative file beside the document. Check `validatePointSetBytes` against the saved count and target count. Reuse the original bytes directly. A smaller `pointField({ assetId: "field", count: 10_000 })` previews an even subset.
-3. Rebuild both files if input content, sampler options (including seeds and sample count), target order, matching options or engine version change. Include these in your cache key. If your installed authoring package exports `createPointMatcher`, keep one `const pair = createPointMatcher()` per job and call `pair(a, b)` across variants. Unchanged positions reuse their ranks. Release the matcher when the job ends.
+3. Rebuild both files if input content, sampler options (including seeds and sample count), target order, matching options or engine version change. Include these in your cache key. If your installed authoring package exports `createPointMatcher`, call `createPointMatcher()` once per job. Reuse the returned function across variants, passing the source and target point sets as its two arguments. Unchanged positions reuse their ranks. Release the matcher when the job ends.
 
 ### Photograph → particles → lettering → photograph
 
