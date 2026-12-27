@@ -83,7 +83,17 @@ and in CI over everything you ship.
 
 **`@clayzo/canvaskit-player`** when you cannot enumerate the documents in advance,
 when coverage says a document needs it, or when reference-renderer parity is an
-explicit requirement. It is identical to what the video export produces. For production, serve the matching CanvasKit WASM from the application's own origin. Copy the full build from the lockfile-verified `canvaskit-wasm` dependency and set `canvasKitUrl` to its directory. Check that the player fetches the expected local binary. Leaving this option unset uses the player's external CDN default.
+explicit requirement. It is identical to what the video export produces. For production, serve the matching CanvasKit WASM from the application's own origin. Copy the full build's `canvaskit.js` and `canvaskit.wasm` from the lockfile-verified `canvaskit-wasm` dependency and set `canvasKitUrl` to the directory holding both, not to either file. Check that the player fetches the expected local binary. Leaving this option unset uses the player's external CDN default.
+
+**Sharpness on 2x and 3x screens.** The WebGL player draws up to the
+document's own size at first and the screen's own pixels once the page keeps
+up, so small text in a control can start soft. For a control or other small
+canvas set `adaptiveResolution: false` (`adaptive-resolution="false"` on the
+element) to draw them from the first frame. CanvasKit draws the document's
+size unless you set `resolution: "display"`, which also follows resizes. Both
+stop at a device pixel ratio of 2; raise `maxPixelRatio` for hairlines on 3x
+screens. Cost grows with the pixels, so leave large scenes and grids of
+players on the defaults, and size the canvas with CSS.
 
 If undecided, start with WebGL and make `checkCoverage` a build gate. CanvasKit
 is the deliberate fallback for unsupported constructs, design tools with
