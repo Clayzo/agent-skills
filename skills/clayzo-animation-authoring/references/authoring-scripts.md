@@ -274,9 +274,9 @@ plausible before it was noticed.
   frame; keep static geometry in its own nodes rather than folding it into
   animated ones.
 - Text `wrap` defaults to wrapping inside the box; set `wrap: "none"` on
-  single lines. A glyph the face lacks draws as a hollow box with no warning
-  (the "№" and "·" family are the usual casualties); keep to ASCII unless the
-  face is known to carry the character.
+  single lines. A character the face lacks draws as a hollow box and
+  warns `text.glyph_missing` (the "№" and "·" family are the usual
+  casualties).
 - `EffectNode.capability` is required and unvalidated: `{ requires:
   ["image-filter"], fallback: "passthrough", maxTemporarySurfaces: 1 }` for
   filters, `["runtime-effect"]` for shader effects.

@@ -26,9 +26,20 @@ nothing, and how to make a stand-in face match a proprietary one.
 - `fontWeight` sets a variable font's weight: a face with a `wght` axis is
   drawn at that weight, clamped to the axis. A static face draws as it is,
   and at 600 and above one lighter than semibold is emboldened (faked), as
-  browsers do. Kerning comes from the font. There are no ligatures, and no
-  shaping for right-to-left or complex scripts: one glyph per character,
-  left to right.
+  browsers do. Kerning comes from the font. Plain letters (Latin,
+  Greek, Cyrillic, Chinese, Japanese, Korean) are one glyph per character,
+  with no ligatures.
+- Arabic, Hebrew, Devanagari and other scripts whose letters join, reorder or
+  stack marks are shaped with their font's own rules, and mixed directions
+  are ordered. No outlines are needed: set the words as live text in a font
+  that has the script. `direction` is the base direction, `"ltr"` or `"rtl"`;
+  left out (or `"auto"`), each paragraph runs the way its first letter does.
+  It orders words and punctuation and does not align: use `align: "right"`
+  too. `letterSpacing` and `wrap` work as for other text; lines still break
+  only at spaces, so break Thai, Lao and Khmer yourself with `\n`.
+- `text.glyph_missing` names characters the run's font lacks, which draw as
+  the font's box. There is no fallback between fonts for single characters:
+  give those characters a run of their own with a font that has them.
 - A font asset's `uri` resolves relative to the document on disk. Keep the
   file beside the document (`fonts/…`) so packaging, the terminal export and
   the preview all find it.
@@ -43,9 +54,11 @@ nothing, and how to make a stand-in face match a proprietary one.
   `position` (an offset), `rotation`, `scale`, `opacity`, `fillColor` and
   `tracking` (space after the glyph); a glyph turns and scales about the
   centre of its advance, on the baseline. One animator per letter, staggered,
-  makes a letter-by-letter rise. Lines with right-to-left letters or
-  combining accents draw without them, and SVG export can't draw animators
-  that change over time.
+  makes a letter-by-letter rise. In shaped scripts a letter moves
+  together with its vowel signs and marks, picked by the number of its first
+  character, and keeps its joined form; `tracking` or a large move opens a
+  gap in a joined word, so move whole words when it should stay connected.
+  SVG export can't draw animators that change over time.
 - `fontAssetId` selects the file; a `.ttc` collection loads its first face
   and there is no face index.
   Leave `letterSpacing` at 0: it widens a line for wrapping and alignment but
