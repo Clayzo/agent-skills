@@ -27,7 +27,8 @@ roto tool first.
 
 ```ts
 import { readFileSync, writeFileSync } from "node:fs";
-import { bakeTrack, composePlate, trackPlate, video, videoAsset } from "@clayzo/animation/authoring";
+import { video, videoAsset } from "@clayzo/animation/authoring";
+import { bakeTrack, composePlate, trackPlate } from "@clayzo/animation/plate";
 
 const plateAsset = videoAsset("plate", "plate.mp4", readFileSync("plate.mp4"));
 const matteAsset = videoAsset("matte", "matte.mp4", readFileSync("matte.mp4"));
