@@ -329,7 +329,7 @@ if the atlas exceeds 4096 pixels per side. Test at the steepest angle and
 increase the gutter if neighbouring frames leak. Keep interactive controls
 outside the bake.
 
-### Match a moving camera to a plate
+## Match a moving camera to a plate
 
 Use `solveMatchmove` for a shot with a known fixed lens and measured landmarks.
 Start with undistorted square pixels, principal point at the image centre,

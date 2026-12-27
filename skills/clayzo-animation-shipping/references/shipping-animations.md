@@ -244,9 +244,17 @@ and a 2D-only page; the latter should not fetch the 3D chunk.
 ## Video
 
 Both web players play a document's footage, and a `.clayzo` carries its
-clips. If you pass your own `loaders`, include `videoAssetLoader`. The iOS
-package doesn't draw footage yet, so ship a document with video to the web or
-as an exported file. A clip's sound behaves like an audio node's.
+clips. If you pass your own `loaders`, include `videoAssetLoader`. A clip's
+sound behaves like an audio node's on the web. Without WebGPU the baked
+3D picture cannot respond to input. Keep essential controls in 2D.
+
+On iOS and macOS use a matching Swift package with video support.
+`ClayzoDocument(bundle:)` loads embedded video and matte clips. Supply
+upright constant-rate SDR H.264 within 128 MiB per clip, 2,073,600 pixels
+per picture and 4096 pixels per side. Provide sound as separate audio
+nodes. Check a cold seek before showing the player. If a manual step returns
+false while awaiting footage, retry `step()` with zero elapsed time on
+later display callbacks. Handle `onError` and set a timeout.
 
 ## Fonts
 
@@ -327,8 +335,8 @@ struct UploadButton: View {
   `reducesMotion`. In versions with manual playback, set
   `view.isManuallyDriven = true` before loading, call `view.step(by: 1.0 / 60.0)`
   per silent frame, then set it false to resume. Check the pinned interface.
-- Neither Apple player decodes video nodes. Export footage and expensive
-  compositing offline for AVPlayer. Keep interactive layers in a separate
+- For footage above the [video limits](#video) or an older player, render the
+  composite offline for AVPlayer. Keep interactive layers in a separate
   overlay driven by movie time. For live camera effects the app supplies
   tracking and segmentation. Profile GPU time on a phone at target resolution
   and check `lastStats.unsupported` before shipping.

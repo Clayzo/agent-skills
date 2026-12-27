@@ -64,7 +64,7 @@ Load only the additional references the brief needs:
 - Distort or recolour an already drawn layer with SkSL: [custom shaders](references/custom-shaders.md)
 - Tiled backdrops, lattices, stripes, pixel chains, dot rings, or any repeated unit: [pattern systems](references/pattern-systems.md)
 - Fills that flood, wipe, drain, or open from a point or edge, clip paths, mattes: [reveals and masks](references/reveals-and-masks.md)
-- Graphics that follow something in footage, or go behind and in front of a subject: [plate tracking](references/plate-tracking.md)
+- Tracked VFX, graphics passing behind a speaker, light wrap or despill on a cutout: [plate tracking](references/plate-tracking.md)
 - Entrance and exit timing, staggers, pops, overshoots, or the beat structure of a piece: [motion recipes](references/motion-recipes.md)
 - Any text node, titles, numerals, placeholder copy, or a font that must match a reference: [text and fonts](references/text-and-fonts.md)
 - Soundtracks, sound effects or any audio node: the Audio section of [authoring scripts](references/authoring-scripts.md)

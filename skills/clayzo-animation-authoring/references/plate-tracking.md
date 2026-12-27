@@ -11,12 +11,62 @@ stays editable and a player needs nothing new.
 | Put it on the timeline | `bakeTrack` | `position` and `opacity` keys where the footage is drawn |
 | Layer around the subject | `composePlate` | `nodes`, `rootNodeIds` and `assets` to merge |
 
-## Recipe
+## Put a light around a speaker
 
-You need the plate and, for anything that goes behind, a matte clip of the
-subject: white on black, same framing, same rate, same picture count. Clayzo
-does not cut the subject out for you. Make the matte with a segmentation or
-roto tool first.
+On macOS 12+ with Swift, start with `clayzo isolate-person shot.mov cut --quality accurate --fps 24`.
+Use a new folder and up to ten seconds of SDR footage per shot. Keep the
+two silent clips beside `cut/person.json`. Add sound separately. Check
+`cut/track.json` for missing or ambiguous faces. The matte covers all people.
+
+This example loads the cutout and lights its edge. Supply a local 2D or 3D
+node called `orb` with its origin at the face. Animate it across the frame
+so it clears the silhouette halfway through the shot. Use unique node ids.
+
+```ts
+import { readFileSync, writeFileSync } from "node:fs";
+import { assertValidAnimationDocument, finishForeground, hex, keyed,
+  withComputedRevision, type AnimationDocument, type SceneNode } from "@clayzo/animation/authoring";
+import { composePlate } from "@clayzo/animation/plate";
+
+function aroundSpeaker(orb: SceneNode) {
+  const doc: AnimationDocument = JSON.parse(readFileSync("cut/person.json", "utf8"));
+  assertValidAnimationDocument(doc);
+  const main = doc.compositions[doc.rootCompositionId]!;
+  const { face, person, plate } = main.nodes;
+  const { plate: asset, mask } = doc.assets;
+  if (face?.type !== "group") throw new Error("Check for a single face in cut/track.json");
+  if (person?.type !== "matte" || plate?.type !== "video" ||
+      asset?.type !== "video" || mask?.type !== "video") throw new Error("Expected an isolated shot");
+  const end = main.durationTicks, turn = Math.round(end / 2);
+  const shot = composePlate("orbit", {
+    plate, asset, matte: { asset: mask },
+    layers: [{ id: "lamp", nodes: [orb], depth: [[0, "behind"], [turn, "front"]],
+      follow: { position: face.transform.position, opacity: face.opacity, gaps: [] } }],
+  });
+  const rim = finishForeground("edge", person, { feather: 0.5,
+    light: { color: hex("#5DEBFF"), strength: 0.55, width: 10,
+      angle: keyed("direction", [[0, -15], [turn, -165], [end, -15]]) },
+  });
+  const result = withComputedRevision({ ...doc, compositions: { ...doc.compositions,
+    [main.id]: { ...main, nodes: { ...main.nodes, ...shot.nodes, ...rim.nodes },
+      rootNodeIds: [plate.id, rim.rootId, ...shot.rootNodeIds.slice(1)] } } });
+  assertValidAnimationDocument(result);
+  writeFileSync("cut/orbit.json", JSON.stringify(result));
+}
+```
+
+Run `aroundSpeaker(orb)` after building the node. Review both sides of the
+turn and check the face, hair and hands at full size. Match the light angle
+to the orb. Use `despill: { channel: "green", amount: 0.4 }` only for green
+spill. `gain`, `grain` and `shadow` let the cutout match a new background.
+When a single face disappears, the follow opacity hides the orb. Key the
+light strength down too if the light should disappear with it.
+
+## Track a point in another shot
+
+For non-human subjects or an existing matte, supply a matching white-on-black
+clip with the same framing, cadence and picture count. A front-only layer
+needs no matte.
 
 1. Run `clayzo import-video plate.mp4`, and the same for the matte. Use the
    files it names.
@@ -97,14 +147,15 @@ plate's own transform must stay constant so the track can be placed on it.
 
 ## Limits
 
-- One point gives position. It does not give rotation, scale, perspective, a
-  planar surface or a solved 3D camera. Track in another tool for those.
-- No segmentation, roto, edge refinement, light wrap or grain match.
+- One point gives position only. For a calibrated lens and measured screen
+  corners or spatial landmarks, see [camera matching](scene3d.md#match-a-moving-camera-to-a-plate).
+  Check held-out points. Automatic lens and room reconstruction are unavailable.
 - A keyframed `playbackRate` on the plate is refused. `loop`, in points and a
   constant rate work.
-- Export, preview and the web players draw the result. The iOS and macOS
-  package does not draw footage yet: the keys and layers play there and the
-  plate and a video matte do not, so ship video there.
+- Use matching player versions. On Apple, package upright constant-rate
+  SDR H.264 and supply audio nodes separately. For web, keep the companion
+  `.3d/` folder for devices without WebGPU. Measure decoding and 3D on the
+  target device because the review estimates omit those costs.
 - `motion.shake` in a review of a tracked layer reports the camera's own shake.
 - Tracking runs in Node and needs ffmpeg, which comes with `clayzo`. Pictures
   are held in memory; use `fromFrame` and `toFrame` on a long clip.
