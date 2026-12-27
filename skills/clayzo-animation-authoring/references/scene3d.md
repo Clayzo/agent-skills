@@ -138,6 +138,9 @@ const field = pointsAsset("field", "field.czpts", set); // document assets: { fi
 Run it once while you write the document and bake it to a model: players never simulate. Do not fake collisions with eased keys, and do not write your own `.glb` exporter.
 
 ```ts
+import { bakedGeometry, modelAsset } from "@clayzo/animation/authoring";
+import { bakeRigidClip, simulateRigidBodies } from "@clayzo/animation/simulation";
+
 const track = simulateRigidBodies({ seconds: 3, floor: 0, bodies: [
   { id: "box", shape: { type: "box", width: 0.5, height: 0.5, depth: 0.5 }, position: { x: 0, y: 0.25, z: 0 } },
   { id: "ball", shape: { type: "sphere", radius: 0.3 }, position: { x: -3, y: 1, z: 0 }, velocity: { x: 7, y: 1, z: 0 }, density: 4 },
@@ -148,7 +151,7 @@ writeFileSync("crash.glb", baked.bytes);
 // objects: [{ id: "crash", geometry: bakedGeometry("crash", baked), material: { color: "#ffffff" }, castShadow: true }]
 ```
 - Bodies are spheres and boxes, with density, bounciness, friction, velocity and spin (degrees a second); a fixed one is a wall, a ramp or, with a velocity, a pusher. For other shapes or joints, run any simulator and pass its poses to `bakeRigidClip`: per sample and body, a position and an x, y, z, w quaternion.
-- `simulateCloth({ seconds, width, depth, position, colliders, floor, pinned, wind })` drops, drapes and hangs a sheet; `bakeMeshClip({ track })` bakes it, or any mesh whose vertices move. Give it the same spheres and boxes the scene draws. Cloth pushes nothing back, so keep it clear of a rigid simulation beside it.
+- From the same simulation entry, `simulateCloth({ seconds, width, depth, position, colliders, floor, pinned, wind })` drops, drapes and hangs a sheet; `bakeMeshClip({ track })` bakes it, or any mesh whose vertices move. Give it the same spheres and boxes the scene draws. Cloth pushes nothing back, so keep it clear of a rigid simulation beside it.
 - For slow motion at an impact, key the clip's clock: `bakedGeometry("crash", baked, { time: keyed("clock", [[0, 0], [100, 0.42], [460, 0.87], [1072, 3]]) })`. Nothing is simulated again.
 - `review` cannot see contacts inside a model: print the track's deepestOverlap (or a cloth's maxStretch) and raise stepsPerSecond if it would show. Print the size of `baked.bytes` too: a cloth key is a whole mesh, so for the web use fewer points or a wider positionTolerance.
 - One baked model is one object. Bake a body that needs its own material keys to its own file.
