@@ -34,8 +34,7 @@ the arc approximation that SVG paths go through.
 - **Bars of a wordmark** — one rect per bar; only curved bar ends and notches
   need paths, traced with a vertex per pixel row.
 - **Quarter disc** — a circle clipped by a rect, or a `path` with two cubic
-  tangents; SVG arc commands (`A`) are flattened to straight lines by the
-  importer, so do not import arcs.
+  tangents; SVG arc commands (`A`) import as cubic curves.
 
 ## Assembly rules
 

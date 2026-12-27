@@ -177,9 +177,9 @@ plausible before it was noticed.
 - Overlapping children of a group at partial opacity double up at the
   overlaps unless the group has `isolation: true`.
 - `polystar` puts its first outer tip at `rotationOffset − 90°`.
-- SVG arc commands are flattened to straight lines on import; build curves
-  from ellipses or cubic tangents. `arcVertices`, `circleContour` and `pen`
-  give exact cubic arcs, in the `arc` node's angle convention.
+- SVG arc commands import as cubic curves. In a script, `arcVertices`,
+  `circleContour` and `pen` give exact cubic arcs, in the `arc` node's angle
+  convention.
 - Write the document with `writeFileSync`. A top-level `await` fails under
   `tsx` in a CommonJS project, and the failure names esbuild, not your script.
 - A keyframe's `interpolation` and `easing` describe the segment *leaving* it,
@@ -331,7 +331,10 @@ cutouts with `--transparent`. A shallow camera move can use a single depth map.
   object, every node that moves with it; move or keyframe one with
   `translateImportedObject` or `animateImportedObject` from
   `@clayzo/animation/authoring` (`readImportedObjectBindings` reads them back
-  from a saved document).
+  from a saved document). Read its `warnings`: what it can't match to a
+  browser (italics, text strokes, text on a path, noise and lighting filters)
+  is named there, and an animated SVG imports as a still. `--prefix <name>`
+  keeps node ids apart when several SVGs go into one document.
 - Images cost the person credits, at $0.01 a credit: draft 6; standard 7, 9,
   19 or 53 at 1K, 2K, 4K or 8K. Upscales are 8, 18 or 52 at 2K, 4K or 8K;
   layered SVGs 21, 26 or 45; `--search` adds 3. References can add credits.
