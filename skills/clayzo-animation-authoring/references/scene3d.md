@@ -76,9 +76,27 @@ fn point(p: Point3D) -> PointOut3D {
 
   Inputs on `p`: `index` and `id` (u32, the id stable across frames), `origin`, `target` (target 0, else the origin) and `point_target(p, i)` for targets 0–2, `weight` (0–1), `color` (linear RGBA, white when the set has none), `normal` ((0,0,1) when none: flat sets from images, paths and text), `attributes` (vec4f 0–1, named on the asset: images give depth, mask, light, edge; paths give u, v, outline), `random` (four fixed numbers 0–1 per point and `seed`), `time` (seconds since the layer began), `center` and `extent` (the origins' bounds). Return `position` (object space, metres), `color` (linear; multiplied by the geometry's `color` × `intensity`) and `size` (× the geometry's `size`; 0 hides it). Parameters are numbers (`f32`), colours (`"#rrggbb"` or `{ r, g, b, a }`, read as linear `vec4f`), `{ x, y }` (`vec2f`) and `{ x, y, z }` (`vec3f`), each constant or keyed; a `scene3d-parameter` binding drives them live. Helpers to build on: `point_rest`, `point_window(t, p, stagger)` (an eased, per-point staggered 0–1), `point_morph`, `point_scatter`, `point_vortex` (the presets, composable: each takes and returns a `PointOut3D`), `point_twist(position, angle, axis)`, `point_rotate(q, v)`, `point_noise(v)`. The engine runs `point` a 60th of a second earlier too, so `streak` shapes and motion blur follow your motion; keep it a function of `p` and `params()` alone (no state between frames), and seeking stays exact.
   Errors, and what to do: `scene3d.points_shader` is caught when the document is checked, before anything draws: no `fn point(` (start from `var out = point_rest(p); return out;`), a declaration a hook may not make (`@group`, `@binding`, `var<storage>`, `texture_…`, `sampler`, `atomic`, barriers, entry points: read everything from `p` and `params()`), code over 32 KB (put per-point data in the set's attributes or targets), a `preset` with `code`, or more than 8 parameters. WGSL that does not compile is `scene3d.shader_error`, with the compiler's message and line numbers counted in your code; the points then draw at rest, and exports fail rather than ship them so. Misspelt names (`params().fornt`, `p.colour`) and type mismatches (`f32` against `vec3f`: write `vec3f(x)` or `x * vec3f(1.0)`) are the usual causes.
-- `count` (at most the set's; fewer draws an even subset), `seed`, `size`, `color` (multiplies), `intensity`, `blending` and `shape` apply; emitter fields are ignored with a warning. A set holds at most 1,000,000 points and a scene draws at most 2,000,000 particles (`scene3d.particle_budget`). A set that is missing or refused draws nothing for that object and says why (`scene3d.points_asset`).
+- `count` (at most the set's; fewer draws an even subset), `seed`, `size`, `color` (multiplies), `intensity`, `blending` and `shape` apply; emitter fields are ignored with a warning. The 200,000 limit applies to each emitter. A point field can draw its entire set (up to 1,000,000 points). Emitters and point fields share a scene budget of 2,000,000 particles (`scene3d.particle_budget`). A set that is missing or refused draws nothing for that object and says why (`scene3d.points_asset`).
 - A pointer binding can drive a parameter: `target: { kind: "scene3d-parameter", nodeId, objectId, parameter: "progress" }` (`axis` for one component of a vector); `add` and `multiply` compose with the keyed value.
 - The full contract (the file format, the hook's inputs and helpers, budgets, fallbacks) is the point fields guide, `docs/scene3d-point-fields.md` in the Clayzo repository.
+
+### Reuse a matched field
+
+1. Bake once. For mesh inputs, supply flat XYZ triangle arrays (or XYZ vertices plus triangle indices). Save both the bytes and the asset record, including any attribute names.
+   ```ts
+   import { writeFile } from "node:fs/promises";
+   import { sampleMeshPoints, matchPoints, encodePointSet, pointsAsset } from "@clayzo/animation/authoring";
+
+   const count = 300_000;
+   const a = sampleMeshPoints({ positions: startTriangles, count, seed: 42 });
+   const b = sampleMeshPoints({ positions: endTriangles, count, seed: 43 });
+   const set = matchPoints(a, b);
+   const asset = pointsAsset("field", "field.czpts", set);
+   await writeFile(asset.uri, encodePointSet(set));
+   await writeFile("field.asset.json", JSON.stringify(asset));
+   ```
+2. For timing, camera, size or WGSL edits, load the saved record into `assets.field` and keep its relative file beside the document. Check `validatePointSetBytes` against the saved count and target count. Reuse the original bytes directly. A smaller `pointField({ assetId: "field", count: 10_000 })` previews an even subset.
+3. Rebuild both files if input content, sampler options (including seeds and sample count), target order, matching options or engine version change. Include these in your cache key. If your installed authoring package exports `createPointMatcher`, keep one `const pair = createPointMatcher()` per job and call `pair(a, b)` across variants. Unchanged positions reuse their ranks. Release the matcher when the job ends.
 
 ### Photograph → particles → lettering → photograph
 
