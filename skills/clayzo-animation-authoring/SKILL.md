@@ -47,6 +47,7 @@ Load only the additional references the brief needs:
 
 - Bold graphic ident or flat poster system: [graphic ident and poster playbook](references/graphic-ident.md).
 - Composition or text hierarchy: [composition and typography](references/composition-typography.md)
+- Repeated artwork with per-instance colours or text: [components and controls](references/authoring-scripts.md#components-and-controls).
 - Product feedback, states and state machines (idle, hover, pressed, loading, done), or reduced motion: [product microinteractions](references/product-microinteractions.md)
 - Cursor, hover, press, drag, or bound inputs: [pointer interaction](references/pointer-interaction.md)
 - Product surfaces, application chrome, or shared-element morphs: [product UI craft](references/product-ui-craft.md)

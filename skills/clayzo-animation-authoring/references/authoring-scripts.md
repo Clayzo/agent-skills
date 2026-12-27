@@ -35,21 +35,28 @@ the project's packages, the CLI and these skills.
 
 ## The shape of a script
 
-Save as `hero.mts` in an initialized project and run `node hero.mts` with Node 24 or later. The outer catch keeps helper failures readable even when they occur before validation.
+Save as `hero.mts` in an initialized project. Node 24 or later can run it
+directly. Node strips types, so also run the first command when TypeScript
+and the Node types are installed in the project.
+
+```sh
+npx tsc --noEmit --strict --target es2022 --module nodenext hero.mts
+node hero.mts
+```
 
 ```ts
 import { writeFileSync } from "node:fs";
 import {
   ANIMATION_DOCUMENT_VERSION, assertValidAnimationDocument, base, constant, fill, hex,
-  keyed, marker, withComputedRevision, type SceneNode,
+  keyed, marker, withComputedRevision, type AnimationDocument, type SceneNode,
 } from "@clayzo/animation/authoring";
 
 const DURATION = 480;
-const BG = hex("#122442");
-const INK = hex("#ffb547");
 const OUT = { x1: 0.2, y1: 0.45, x2: 0.45, y2: 1 };
 
 try {
+  const BG = hex("#122442");
+  const INK = hex("#ffb547");
   // 1. Nodes. `base` fills the fields every node repeats; `keyed` builds a
   //    track from [tick, value, ease] keys and holds the last one.
   const nodes: Record<string, SceneNode> = {
@@ -62,7 +69,7 @@ try {
   };
 
   // 2. Assemble, stamp, validate, write.
-  const document = withComputedRevision({
+  const document: AnimationDocument = withComputedRevision({
     version: ANIMATION_DOCUMENT_VERSION, id: "hero", name: "Hero",
     canvas: { width: 1920, height: 1080, pixelAspectRatio: 1, backgroundColor: BG },
     timing: { ticksPerSecond: 240, frameRate: { numerator: 30, denominator: 1 },
@@ -77,15 +84,74 @@ try {
   assertValidAnimationDocument(document);
   writeFileSync("hero.json", JSON.stringify(document));
 } catch (error) {
-  console.error(error instanceof Error && "diagnostics" in error ? error.diagnostics : error);
-  process.exit(1);
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
 }
 ```
 
-Nodes live in a map keyed by id, and `rootNodeIds` lists what draws at the top
-level, in back-to-front order. A node not reachable from `rootNodeIds` is not
-drawn — which is how a node referenced only as a clip path or a matte source
-stays out of the frame.
+The catch prints the first validation error with its field path. For every
+finding, inspect `validateAnimationDocument(document).diagnostics`. Each
+colour channel, including alpha, must be in 0–1. Use `hex("#ffb547")` to
+convert a hex colour.
+
+`rootNodeIds` lists the top-level nodes in back-to-front order. A group,
+clip, matte or effect can reference other nodes without drawing them twice.
+`reference.unreachable_node` identifies nodes with no route from a root.
+Keep canvas and main composition dimensions in sync. For a duration edit,
+update both durations and each layer that should last to the end.
+
+## A text node
+
+In the starter from `clayzo capabilities motion`, append this entry after
+`hero` in the `nodes` map. The run list is animatable. The box is a plain
+size and each run takes a plain colour.
+
+```ts
+title: {
+  ...base("title", { outTick: DURATION, x: 0, y: 800 }), type: "text",
+  box: { width: 1920, height: 128 }, align: "center", verticalAlign: "top",
+  runs: constant([{ text: "In orbit", fontFamily: "Manrope", fontSize: 72,
+    fontWeight: 700, letterSpacing: 0, lineHeight: 88, color: INK }]),
+},
+```
+
+## Components and controls
+
+Keep a repeated motif in its own composition with local coordinates.
+To add two dots to the starter from `clayzo capabilities motion`, insert
+this before assembly.
+
+```ts
+const dot = { ...base("dot", { outTick: DURATION }), type: "ellipse" as const,
+  size: constant({ width: 96, height: 96 }), style: { fill: fill(INK) } };
+const symbol = { id: "symbol", name: "Symbol", width: 96, height: 96,
+  durationTicks: DURATION, nodes: { dot }, rootNodeIds: ["dot"] };
+function badge(id: string, x: number, tint: string): SceneNode {
+  return { ...base(id, { outTick: DURATION, x, y: 540 }),
+    type: "component-instance", componentId: "badge",
+    overrides: { tint: constant(hex(tint)) } };
+}
+nodes.left = badge("left", 560, "#73ccff");
+nodes.right = badge("right", 1360, "#ff8d93");
+```
+
+Add `symbol` alongside `main` in `compositions`. Replace `components: {},`
+with these two document fields.
+
+```ts
+components: { badge: { id: "badge", name: "Badge", compositionId: "symbol",
+  exposedProperties: [{ id: "tint", name: "Tint", nodeId: "dot", property: "fillColor" }] } },
+controls: [{ id: "badgeTint", name: "Badge tint", componentId: "badge",
+  exposedPropertyId: "tint", kind: "color", defaultValue: INK }],
+```
+
+An override uses the exposed property's **id**. Only `visible` takes a plain
+boolean. Wrap other values in `constant(...)` or provide a keyframed track.
+A control describes a field for editing tools. Its default is a plain value.
+It does not change an instance or create a player input. For live changes
+declare interaction inputs and bindings. Test state transitions and
+host inputs in the embedded player. CLI preview plays the timeline.
+Animated SVG export does not support component instances.
 
 ## Ticks, not seconds
 
@@ -255,14 +321,17 @@ const shot = video("shot-a", { asset: clip, inTick: 0, outTick: 960,
                                x: 960, y: 540, width: 1920, height: 1080, sourceStartTick: 480 });
 ```
 
-- Run `clayzo import-video <clip> --document <doc.json>` first and use the
-  asset it prints. Phone and screen recordings (variable frame rate, HDR,
-  HEVC) come back as an H.264 MP4 every player shows exactly.
+- Run `clayzo import-video footage/hero.mp4 --document hero.json` and copy
+  the printed asset into `assets` under its id. The URI is relative to the
+  document. A future document path uses 240 ticks/sec and creates no JSON.
+  For another time base, save the document first so import can read it.
 - `sourceStartTick` is where in the file the clip starts, and
   `sourceDurationTicks` trims its end. Cut between shots with adjacent
   `inTick` and `outTick`.
-- `playbackRate` (0 holds the picture) and `volume` (0 mutes) can be
-  keyframed. `loop` repeats the part of the file the clip uses.
+- Keyframe `playbackRate` with values of 0 or more. Zero freezes the picture
+  in silence. Changing speed changes audio pitch. `volume: constant(0)`
+  mutes. At the trim end the last picture holds in silence until `outTick`,
+  unless `loop` repeats the trimmed section.
 - Mask footage with a `matte`. Titles, glass and shaders go over it as later
   nodes.
 
