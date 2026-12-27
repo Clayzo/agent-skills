@@ -67,6 +67,7 @@ Load only the additional references the brief needs:
 - Entrance and exit timing, staggers, pops, overshoots, or the beat structure of a piece: [motion recipes](references/motion-recipes.md)
 - Any text node, titles, numerals, placeholder copy, or a font that must match a reference: [text and fonts](references/text-and-fonts.md)
 - Soundtracks, sound effects or any audio node: the Audio section of [authoring scripts](references/authoring-scripts.md)
+- Person isolation or face anchoring in footage on macOS: [isolate-person](references/authoring-scripts.md#person-cutout-and-face-anchor)
 - Footage, clips or launch videos: the Video section of [authoring scripts](references/authoring-scripts.md)
 - Campaign, social post, product photography, generated art, layered SVG or depth from a photo: [image direction](references/image-direction.md). Choose whether to generate at all, then check the still before motion.
 - Logos, wordmarks, badges, pictograms, or shapes built from primitives: [shape construction](references/shape-construction.md)

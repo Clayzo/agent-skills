@@ -267,6 +267,47 @@ const shot = video("shot-a", { asset: clip, inTick: 0, outTick: 960,
   pass them behind a person, see [plate tracking](plate-tracking.md). Titles, glass and shaders go over it as later
   nodes.
 
+### Person cutout and face anchor
+
+For a single continuous shot on macOS 12+ with Swift Command Line Tools, run
+`clayzo isolate-person shot.mov cut --quality accurate --fps 24` offline.
+Use a new folder and a short local SDR movie (up to 10 seconds). Use
+`fast` or `balanced` to draft, then inspect `accurate` on hair and hands.
+The command fits the long side to 1280 px or less. Keep both silent MP4s
+beside `person.json`. Work at its size and tick rate. Add audio separately.
+
+The `person` matte isolates **all people**. Put a new background before
+it in `rootNodeIds`. To attach artwork, give the empty `face` group a child
+in local pixels. Its origin follows the smoothed face center. This example
+puts a small marker above it.
+
+```ts
+import { readFileSync, writeFileSync } from "node:fs";
+import { assertValidAnimationDocument, base, constant, fill, hex,
+  withComputedRevision, type AnimationDocument } from "@clayzo/animation/authoring";
+
+const doc: AnimationDocument = JSON.parse(readFileSync("cut/person.json", "utf8"));
+const { nodes, durationTicks } = doc.compositions.main;
+if (nodes.face?.type !== "group") throw new Error("No unambiguous face. Check cut/track.json.");
+nodes.pin = {
+  ...base("pin", { y: -64, outTick: durationTicks }), type: "ellipse",
+  size: constant({ width: 12, height: 12 }), style: { fill: fill(hex("#ffb743")) },
+};
+nodes.face.children.push("pin");
+const result = withComputedRevision(doc);
+assertValidAnimationDocument(result);
+writeFileSync("cut/pinned.json", JSON.stringify(result));
+```
+
+Check `track.json` for raw boxes, confidence and empty masks. Each `face`
+uses center x/y from the top left, width and height in plate pixels.
+Zero or multiple faces hide the group for that frame. There is no identity
+matching across cuts. Edit the group's position and opacity keys in the
+document. The report is separate. Review with `clayzo review cut/pinned.json`
+and package with `clayzo package cut/pinned.json pinned.clayzo`. Use the CLI
+or a player supporting video, color matrices and alpha mattes. Rendering
+the result needs no Vision.
+
 ## Generated images
 
 For campaigns, photographic material or spatial motion from a still, use
