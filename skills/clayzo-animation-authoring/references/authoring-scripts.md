@@ -263,7 +263,8 @@ const shot = video("shot-a", { asset: clip, inTick: 0, outTick: 960,
   `inTick` and `outTick`.
 - `playbackRate` (0 holds the picture) and `volume` (0 mutes) can be
   keyframed. `loop` repeats the part of the file the clip uses.
-- Mask footage with a `matte`. Titles, glass and shaders go over it as later
+- Mask footage with a `matte`. To keep graphics on something that moves, or
+  pass them behind a person, see [plate tracking](plate-tracking.md). Titles, glass and shaders go over it as later
   nodes.
 
 ## Generated images

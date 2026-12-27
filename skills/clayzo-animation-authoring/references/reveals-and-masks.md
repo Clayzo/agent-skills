@@ -33,6 +33,10 @@ const masked = { ...base("masked", { x: 0, y: 0, outTick: end }),
 
 Verify with a full-frame solid as ink before trying a thin glint. If the silhouette works, check the glint and mask overlap at the same tick. If the whole rectangle draws, check that the PNG has varying alpha. An opaque black and white map needs luminance copied to alpha first.
 
+**Subject matte on footage.** To pass graphics behind a person in a clip, or
+keep them on something that moves, use `composePlate` and `trackPlate` from
+[plate tracking](plate-tracking.md). They turn a black and white matte clip
+into alpha and leave the layers editable.
 
 **Corner flood.** A grey copy of the shape underneath; the coloured copy
 inside a group whose clip is a circle centred on the corner the flood starts
