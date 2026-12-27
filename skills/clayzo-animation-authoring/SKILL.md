@@ -26,6 +26,7 @@ In an empty project with the skills already installed, run `clayzo init --local 
 | Original art from a text brief | [Direct a still for motion](references/image-direction.md). Use `clayzo image generate` for artwork, `--layers` for independently moving subjects, `--depth` for relief, or `--transparent` for a cutout. Inspect the assets before choreographing motion. |
 | Campaign art or a moving photo | [Generate or edit assets](references/image-direction.md), isolate SVG layers or use `clayzo image depth` and [parallax](references/orbit-camera-25d.md). Use a mesh when the camera must reveal unseen sides. |
 | Mixed media or film edit | [Import footage and audio](references/authoring-scripts.md#video), cut on ticks, layer live titles and masks, then [check the actual output](references/previewing-work.md). |
+| VFX on footage: graphics stuck to a moving person or object, or passing behind it | [Track the plate and layer around a matte](references/plate-tracking.md). Check the track with a cross before adding artwork. |
 | Cinematic product launch | [Scene3D](references/scene3d.md#light-and-look) with a GLB or procedural mesh, PBR metal, reflection panels, camera orbit and depth of field. Move the highlight across the silhouette. |
 | Liquid glass or melting metal | [Materials](references/scene3d.md#materials) on a deforming mesh. Check transmission, thickness and IOR against a patterned background. For a flat panel use [backdrop glass](references/glass-refraction.md). |
 | Ocean, lake or sunrise | [WGSL](references/scene3d.md#your-own-shaders) displacement on dense terrain and a sky shader for reflections. This models visible waves without simulating fluid dynamics. |
@@ -60,6 +61,7 @@ Load only the additional references the brief needs:
 - Distort or recolour an already drawn layer with SkSL: [custom shaders](references/custom-shaders.md)
 - Tiled backdrops, lattices, stripes, pixel chains, dot rings, or any repeated unit: [pattern systems](references/pattern-systems.md)
 - Fills that flood, wipe, drain, or open from a point or edge, clip paths, mattes: [reveals and masks](references/reveals-and-masks.md)
+- Graphics that follow something in footage, or go behind and in front of a subject: [plate tracking](references/plate-tracking.md)
 - Entrance and exit timing, staggers, pops, overshoots, or the beat structure of a piece: [motion recipes](references/motion-recipes.md)
 - Any text node, titles, numerals, placeholder copy, or a font that must match a reference: [text and fonts](references/text-and-fonts.md)
 - Soundtracks, sound effects or any audio node: the Audio section of [authoring scripts](references/authoring-scripts.md)
