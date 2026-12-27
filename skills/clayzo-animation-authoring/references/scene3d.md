@@ -429,6 +429,33 @@ With `params: { zenith: "#03050d", horizon: "#16233f", low: "#2dffa0", high: "#9
 - A hit area can be one 3D object: `{ id: "over-orb", nodeId: "hero", object: "orb", shape: "circle" }`. It is where that object (or a group's parts) is on screen each frame, so hover, press and click follow it as it and the camera move, and drive bindings and state machines like any hit area. Web players only for now.
 - To lean the camera toward the cursor, bind the node's `cameraOrbit` (`x` azimuth and `y` elevation in degrees, `z` distance) with `add`, through `map-range` and a `damp` step: 5–10° round and 3–6° up or down.
 
+### Reflect an off-camera card in chrome
+
+Chrome samples the environment. An unlit red box just outside the shot can leave it unchanged. For a turntable, put a probe at the centre of the part that must catch the reflection. Project a rectangle from there with `reflectionSky`. Here the cap sits at y = 2.5 m and the near face of a 5 cm thick flag centred at x = 2.5 m lies at x = 2.475 m.
+
+```ts
+import { reflectionSky, type ReflectionCard, type Scene3DEnvironment } from "@clayzo/animation/authoring";
+
+const flag: ReflectionCard = {
+  center: { x: 2.475, y: 1.5, z: 1 }, normal: { x: -1, y: 0, z: 0 },
+  width: 3, height: 4, color: "#ff0000", intensity: 3,
+};
+const rotation = 26;
+const environment: Scene3DEnvironment = {
+  rotation, intensity: 0.72, background: "transparent",
+  shader: reflectionSky({
+    origin: { x: 0, y: 2.5, z: 0 }, rotation, cards: [flag],
+    // To retain authored strip lights, pass base: existingEnvironment.shader.
+  }),
+};
+```
+
+Pass this environment to `scene3d`. Match the two rotations for world placement. Keying only the environment rotation turns the whole rig. Width and height are metres. Set the card's up vector to roll it. The nearest card along each ray replaces the sky, so black flags cut highlights too. Compare with an empty card list at the same tick, then check the side view and the floor for colour spill.
+
+The helper generates ordinary WGSL with a neutral gradient unless given a base sky. It replaces preset or panorama lighting. A static sky reuses its lighting probe as the product turns. Keep the card count small, especially with a visible sky or animated base. The cards also tint diffuse light and can appear behind the scene with `background: "environment"`.
+
+All parts share one viewpoint. Close cards can line up on the cap and miss on the heel. Meshes cannot block these rays, cards cast no shadows, and glass still uses the renderer's transmission approximation. For exact object reflections, multiple internal glass paths or caustics, trace the product layer offline.
+
 ## Track a 2D label
 
 Keep the caption and scene under the same parent; draw the caption later.
