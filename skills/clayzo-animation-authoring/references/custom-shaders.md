@@ -73,6 +73,27 @@ half4 main(float2 p) {
 
 ## A complete node
 
+In TypeScript use `skslEffect`. It writes the uniform declarations from the
+parameters, `renderScale` included, so the two cannot disagree:
+
+```ts
+import { keyed, skslEffect } from "@clayzo/animation/authoring";
+
+const tinted = skslEffect("tinted", {
+  inputId: "logo", outTick: 240,
+  uniforms: { amount: keyed("tinted.amount", [[0, 0], [120, 1]]), centre: { x: 480, y: 270 } },
+  code: `half4 main(float2 p) {
+    half4 c = unpremul(inputImage.eval(p));
+    float near = 1.0 - saturate(length(p - centre) / (200.0 * renderScale.x));
+    return half4(mix(c.rgb, half3(1.0), half(amount * near)) * c.a, c.a);
+  }`,
+});
+```
+
+By hand, keep the order yourself. A wrong count draws nothing
+(`effect.sksl_uniform_mismatch`). A wrong order draws a plausible wrong picture,
+reported as `effect.sksl_uniform_order` when the names give it away.
+
 The SkSL goes in the effect node's `implementation`, as a string. `inputId`
 names the node it draws, which then stays out of `rootNodeIds`. Any node can be
 the input, a `scene3d` node included: a 2D shader over a 3D scene.
